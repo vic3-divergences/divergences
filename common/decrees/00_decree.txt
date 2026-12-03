@@ -79,15 +79,6 @@ decree_road_maintenance = {
 		}
 
 		# Place instances where content should ignore weights here
-		if = {
-			limit = {
-				scope:country = {
-					has_journal_entry = je_lands_of_anarchy
-				}
-				is_capital = yes
-			}
-			add = 1000
-		}
 	}
 }
 
@@ -201,22 +192,15 @@ decree_emergency_relief = {
 
 decree_promote_social_mobility = {
 	texture = "gfx/interface/icons/decree/decree_promote_social_mobility.dds"
+	country_trigger = {
+		custom_tooltip = {
+			text = tsarpoints_decree_not_upgraded_tt
+			NOT = { has_variable = tsarpoints_upgraded_promote_social_mobility }
+			NOT = { overlord ?= { has_variable = tsarpoints_upgraded_promote_social_mobility } }
+		}
+	}
 
 	state_trigger = {
-		NOT = {
-			AND = {
-				owner ?= {
-					OR = {
-						has_law_or_variant = law_type:law_hindu_caste_enforced
-						has_law_or_variant = law_type:law_hindu_caste_codified
-					}
-				}
-				religion_percent_state = {
-					target = rel:hindu
-					value >= 0.3
-				}
-			}
-		}
 	}
 
 	modifier = {
@@ -228,24 +212,22 @@ decree_promote_social_mobility = {
 
 	ai_weight = {
 		value = 0
-
 		if = {
 			limit = {
-				literacy_rate < 0.25
+				scope:country.total_population > 0
 			}
-			add = 75
-		}
-		if = {
-			limit = {
-				literacy_rate < 0.5
+			add = {
+				value = 1
+				subtract = literacy_rate
+				multiply = 100
 			}
-			add = 75
-		}
-		if = {
-			limit = {
-				literacy_rate < 0.75
+			multiply = {
+				value = state_population
+				divide = scope:country.total_population
+				multiply = 20
+				min = 0
+				max = 2
 			}
-			add = 50
 		}
 		if = {
 			limit = {
@@ -270,32 +252,60 @@ decree_promote_social_mobility = {
 			}
 			multiply = 1.5
 		}
+		if = {
+			limit = {
+				is_incorporated = no
+			}
+			multiply = 0.25
+		}
+		if = {
+			limit = {
+				is_capital = yes
+			}
+			multiply = 2
+		}
 
 		# Content overrides
 		if = {
 			limit = {
 				scope:country = {
-					has_journal_entry = je_lands_of_anarchy
+					OR = {
+						has_strategy = ai_strategy_reactionary_agenda
+						has_strategy = ai_strategy_conservative_agenda
+						has_strategy = ai_strategy_maintain_mandate_of_heaven
+					}
 				}
+			}
+			multiply = 0.5
+		}
+		if = {
+			limit = {
+				scope:country = {
+					OR = {
+						has_strategy = ai_strategy_progressive_agenda
+						has_strategy = ai_strategy_egalitarian_agenda
+					}
+				}
+			}
+			multiply = 1.5
+		}
+		if = {
+			limit = {
+				is_incorporated = no
+			}
+			multiply = 0.25
+		}
+		if = {
+			limit = {
 				is_capital = yes
 			}
-			add = 1000
-		}
-		if = {
-			limit = {
-				scope:country = { has_journal_entry = je_hawaii }
-			}
-			add = 1000
-		}
-		if = {
-			limit = {
-				scope:country = { has_journal_entry = je_portugal_regeneration_institutions }
-				literacy_rate < 0.5
-			}
-			add = 500
+			multiply = 2
 		}
 	}
 }
+
+#decree_promote_social_mobility_tsarpoints = {
+#}
 
 decree_promote_national_values = {
 	texture = "gfx/interface/icons/decree/decree_promote_national_values.dds"
@@ -304,7 +314,15 @@ decree_promote_national_values = {
 	}
 
 	country_trigger = {
+		custom_tooltip = {
+			text = tsarpoints_decree_not_upgraded_tt
+			NOT = { has_variable = tsarpoints_upgraded_promote_national_values }
+			NOT = { overlord ?= { has_variable = tsarpoints_upgraded_promote_national_values } }
+		}
 		NOT = { has_law_or_variant = law_type:law_multicultural }
+	}
+
+	state_trigger = {
 	}
 
 	modifier = {
@@ -330,7 +348,10 @@ decree_promote_national_values = {
 						has_law_or_variant = law_type:law_subjecthood
 					}
 				}
-				primary_cultures_percent_state <= 0.9
+				primary_cultures_percent_state = {
+					target_country = owner
+					value <= 0.9
+				}
 			}
 
 			if = { # Colonies
@@ -342,8 +363,8 @@ decree_promote_national_values = {
 						}
 						NOR = {
 							has_government_type = gov_chartered_company
-							c:BEI ?= this
-							c:CHR ?= this
+						#	c:BIC ?= this
+						#	c:DEI ?= this
 						}
 					}
 				}
@@ -355,7 +376,6 @@ decree_promote_national_values = {
 						OR = {
 							has_strategy = ai_strategy_reactionary_agenda
 							has_strategy = ai_strategy_conservative_agenda
-							has_strategy = ai_strategy_maintain_mandate_of_heaven
 						}
 					}
 				}
@@ -373,19 +393,28 @@ decree_promote_national_values = {
 
 			if = {
 				limit = {
-					primary_cultures_percent_state <= 0.1
+					primary_cultures_percent_state = {
+						target_country = owner
+						value <= 0.1
+					}
 				}
 				multiply = 5.0
 			}
 			else_if = {
 				limit = {
-					primary_cultures_percent_state <= 0.3
+					primary_cultures_percent_state = {
+						target_country = owner
+						value <= 0.3
+					}
 				}
 				multiply = 3.0
 			}
 			else_if = {
 				limit = {
-					primary_cultures_percent_state <= 0.5
+					primary_cultures_percent_state = {
+						target_country = owner
+						value <= 0.5
+					}
 				}
 				multiply = 2.0
 			}
@@ -506,54 +535,15 @@ decree_promote_national_values = {
 			multiply = 0.1
 		}
 
-		if = { # Deliberately placed here since we want the AI to ignore laws for this
-			limit = {
-				scope:country = {
-					has_journal_entry = je_amerigan_nation_building
-				}
-			}
-			add = 500
-		}
-		if = {
-			limit = {
-				scope:country = {
-					has_journal_entry = je_vernacular_policy
-					has_variable = chose_assimilation_var
-				}
-				is_homeland_of_country_cultures = scope:country
-			}
-			add = 1000
-		}
-		if = {
-			limit = {
-				scope:country = {
-					has_journal_entry = je_colonize_korea
-				}
-				is_in_geographic_region = geographic_region_korea
-			}
-			add = 500
-		}
-
 		# For Japanese religion Journal Entry
 		# If Shinbutsu Bunri is active and the Taikyo Proclamation has been made
 		# Only pursue this aggressively with a pious ruler or Devout in government
 		if = {
 			limit = {
-				scope:country = {
-					has_journal_entry = je_shinbutsu_bunri
-					country_has_state_religion = rel:shinto
-					OR = {
-						has_ruling_interest_group = ig_devout
-						ruler = { has_ideology = ideology:ideology_pious }
-					}
+				primary_cultures_percent_state = {
+					target_country = owner
+					value > 0.9
 				}
-			}
-			add = 500
-		}
-
-		if = {
-			limit = {
-				primary_cultures_percent_state > 0.9
 				religion_percent_state = {
 					target = scope:country.religion
 					value > 0.9
@@ -563,7 +553,10 @@ decree_promote_national_values = {
 		}
 		else_if = {
 			limit = {
-				primary_cultures_percent_state > 0.5
+				primary_cultures_percent_state = {
+					target_country = owner
+					value > 0.5
+				}
 				religion_percent_state = {
 					target = scope:country.religion
 					value > 0.5
@@ -574,15 +567,26 @@ decree_promote_national_values = {
 	}
 }
 
+#decree_promote_national_values_tsarpoints = {
+#}
+
 decree_encourage_manufacturing_industry = {
 	texture = "gfx/interface/icons/decree/decree_encourage_manufacturing_industry.dds"
+	country_trigger = {
+		custom_tooltip = {
+			text = tsarpoints_decree_not_upgraded_tt
+			NOT = { has_variable = tsarpoints_upgraded_encourage_manufacturing_industry }
+			NOT = { overlord ?= { has_variable = tsarpoints_upgraded_encourage_manufacturing_industry } }
+		}
+	}
+
 	unlocking_technologies = {
 		manufacturies
 	}
 	state_trigger = {
 		NOR = {
-			has_decree = decree_encourage_agricultural_industry
-			has_decree = decree_encourage_resource_industry
+			state_has_decree_variant = { DECREE = decree_encourage_agricultural_industry }
+			state_has_decree_variant = { DECREE = decree_encourage_resource_industry }
 		}
 	}
 	modifier = {
@@ -599,7 +603,7 @@ decree_encourage_manufacturing_industry = {
 					is_building_group = bg_manufacturing
 				}
 			}
-			add = 50
+			add = 5
 		}
 		if = {
 			limit = {
@@ -608,7 +612,7 @@ decree_encourage_manufacturing_industry = {
 					count >= 3
 				}
 			}
-			add = 50
+			add = 10
 		}
 		if = {
 			limit = {
@@ -617,18 +621,23 @@ decree_encourage_manufacturing_industry = {
 					count >= 5
 				}
 			}
-			add = 50
+			add = 15
 		}
 		if = {
 			limit = {
-				scope:country = {
-					has_journal_entry = je_taming_the_north
-				}
-				state_region = {
-					this = s:STATE_HOKKAIDO
+				scope:country ?= {
+					has_variable_map = industrial_states_map
+					is_key_in_variable_map = {
+						name = industrial_states_map
+						target = root
+					}
 				}
 			}
-			add = 50
+			add = {
+				value = 5
+				subtract = "scope:country.variable_map(industrial_states_map|root)"
+				multiply = 20
+			}
 		}
 		if = {
 			limit = {
@@ -641,15 +650,26 @@ decree_encourage_manufacturing_industry = {
 	}
 }
 
+#decree_encourage_manufacturing_industry_tsarpoints = {
+#}
+
 decree_encourage_agricultural_industry = {
 	texture = "gfx/interface/icons/decree/decree_encourage_agricultural_industry.dds"
+	country_trigger = {
+		custom_tooltip = {
+			text = tsarpoints_decree_not_upgraded_tt
+			NOT = { has_variable = tsarpoints_upgraded_encourage_agricultural_industry }
+			NOT = { overlord ?= { has_variable = tsarpoints_upgraded_encourage_agricultural_industry } }
+		}
+	}
+
 	unlocking_technologies = {
 		enclosure
 	}
 	state_trigger = {
 		NOR = {
-			has_decree = decree_encourage_manufacturing_industry
-			has_decree = decree_encourage_resource_industry
+			state_has_decree_variant = { DECREE = decree_encourage_manufacturing_industry }
+			state_has_decree_variant = { DECREE = decree_encourage_resource_industry }
 		}
 	}
 	modifier = {
@@ -671,7 +691,7 @@ decree_encourage_agricultural_industry = {
 					}
 				}
 			}
-			add = 50
+			add = 5
 		}
 		if = {
 			limit = {
@@ -684,7 +704,7 @@ decree_encourage_agricultural_industry = {
 					count >= 3
 				}
 			}
-			add = 50
+			add = 10
 		}
 		if = {
 			limit = {
@@ -697,18 +717,23 @@ decree_encourage_agricultural_industry = {
 					count >= 5
 				}
 			}
-			add = 50
+			add = 15
 		}
 		if = {
 			limit = {
-				scope:country = {
-					has_journal_entry = je_taming_the_north
-				}
-				state_region = {
-					this = s:STATE_HOKKAIDO
+				scope:country ?= {
+					has_variable_map = agricultural_states_map
+					is_key_in_variable_map = {
+						name = agricultural_states_map
+						target = root
+					}
 				}
 			}
-			add = 100
+			add = {
+				value = 5
+				subtract = "scope:country.variable_map(agricultural_states_map|root)"
+				multiply = 20
+			}
 		}
 		if = {
 			limit = {
@@ -724,15 +749,26 @@ decree_encourage_agricultural_industry = {
 	}
 }
 
+#decree_encourage_agricultural_industry_tsarpoints = {
+#}
+
 decree_encourage_resource_industry = {
 	texture = "gfx/interface/icons/decree/decree_encourage_resource_industry.dds"
+	country_trigger = {
+		custom_tooltip = {
+			text = tsarpoints_decree_not_upgraded_tt
+			NOT = { has_variable = tsarpoints_upgraded_encourage_resource_industry }
+			NOT = { overlord ?= { has_variable = tsarpoints_upgraded_encourage_resource_industry } }
+		}
+	}
+
 	unlocking_technologies = {
 		shaft_mining
 	}
 	state_trigger = {
 		NOR = {
-			has_decree = decree_encourage_manufacturing_industry
-			has_decree = decree_encourage_agricultural_industry
+			state_has_decree_variant = { DECREE = decree_encourage_manufacturing_industry }
+			state_has_decree_variant = { DECREE = decree_encourage_agricultural_industry }
 		}
 	}
 	modifier = {
@@ -759,7 +795,7 @@ decree_encourage_resource_industry = {
 					}
 				}
 			}
-			add = 50
+			add = 5
 		}
 		if = {
 			limit = {
@@ -774,7 +810,7 @@ decree_encourage_resource_industry = {
 					count >= 3
 				}
 			}
-			add = 50
+			add = 10
 		}
 		if = {
 			limit = {
@@ -789,18 +825,23 @@ decree_encourage_resource_industry = {
 					count >= 5
 				}
 			}
-			add = 50
+			add = 15
 		}
 		if = {
 			limit = {
-				scope:country = {
-					has_journal_entry = je_taming_the_north
-				}
-				state_region = {
-					this = s:STATE_HOKKAIDO
+				scope:country ?= {
+					has_variable_map = resource_states_map
+					is_key_in_variable_map = {
+						name = resource_states_map
+						target = root
+					}
 				}
 			}
-			add = 100
+			add = {
+				value = 5
+				subtract = "scope:country.variable_map(resource_states_map|root)"
+				multiply = 20
+			}
 		}
 		if = {
 			limit = {
@@ -813,8 +854,19 @@ decree_encourage_resource_industry = {
 	}
 }
 
+#decree_encourage_resource_industry_tsarpoints = {
+#}
+
 decree_greener_grass_campaign = {
 	texture = "gfx/interface/icons/decree/decree_greener_grass_campaign.dds"
+	country_trigger = {
+		custom_tooltip = {
+			text = tsarpoints_decree_not_upgraded_tt
+			NOT = { has_variable = tsarpoints_upgraded_greener_grass_campaign }
+			NOT = { overlord ?= { has_variable = tsarpoints_upgraded_greener_grass_campaign } }
+		}
+	}
+
 	state_trigger = {
 		is_isolated_from_market = no
 	}
@@ -836,7 +888,7 @@ decree_greener_grass_campaign = {
 					occupancy < 0.75
 				}
 			}
-			add = 50
+			add = 10
 		}
 		if = {
 			limit = {
@@ -845,7 +897,7 @@ decree_greener_grass_campaign = {
 					occupancy < 0.5
 				}
 			}
-			add = 50
+			add = 15
 		}
 		if = {
 			limit = {
@@ -854,26 +906,7 @@ decree_greener_grass_campaign = {
 					occupancy < 0.25
 				}
 			}
-			add = 50
-		}
-		if = {
-			limit = {
-				scope:country = {
-					has_journal_entry = je_the_algerian_departements
-				}
-				state_region = {
-					OR = {
-						this = s:STATE_ORAN
-						this = s:STATE_ALGIERS
-						this = s:STATE_CONSTANTINE
-					}
-				}
-				culture_percent_state = {
-					target = cu:french
-					value <= 0.25 # Bit of a buffer since we need 20%
-				}
-			}
-			add = 500
+			add = 25
 		}
 		if = {
 			limit = {
@@ -894,26 +927,6 @@ decree_greener_grass_campaign = {
 		}
 		if = {
 			limit = {
-				scope:country = {
-					has_journal_entry = je_taming_the_north
-				}
-				state_region = {
-					this = s:STATE_HOKKAIDO
-				}
-			}
-			add = 500
-		}
-		if = {
-			limit = {
-				scope:country = {
-					has_journal_entry = je_colonize_korea
-				}
-				is_in_geographic_region = geographic_region_korea
-			}
-			add = 500
-		}
-		if = {
-			limit = {
 				is_incorporated = no
 				scope:country = { NOT = { has_law_or_variant = law_type:law_colonial_resettlement } } # Already gives a hefty migration bonus
 			}
@@ -928,8 +941,22 @@ decree_greener_grass_campaign = {
 	}
 }
 
+#decree_greener_grass_campaign_tsarpoints = {
+#}
+
 decree_enlistment_efforts = {
 	texture = "gfx/interface/icons/decree/decree_enlistment_efforts.dds"
+	country_trigger = {
+		custom_tooltip = {
+			text = tsarpoints_decree_not_upgraded_tt
+			NOT = { has_variable = tsarpoints_upgraded_enlistment_efforts }
+			NOT = { overlord ?= { has_variable = tsarpoints_upgraded_enlistment_efforts } }
+		}
+	}
+
+	state_trigger = {
+	}
+
 	modifier = {
 		state_conscription_rate_add = 0.05
 		building_training_rate_mult = 0.25
@@ -949,7 +976,7 @@ decree_enlistment_efforts = {
 					count >= 5
 				}
 			}
-			add = 25
+			add = 5
 		}
 		if = {
 			limit = {
@@ -958,7 +985,7 @@ decree_enlistment_efforts = {
 					count >= 10
 				}
 			}
-			add = 50
+			add = 10
 		}
 		if = {
 			limit = {
@@ -967,7 +994,23 @@ decree_enlistment_efforts = {
 					count >= 25
 				}
 			}
-			add = 75
+			add = 15
+		}
+		if = {
+			limit = {
+				scope:country ?= {
+					has_variable_map = army_states_map
+					is_key_in_variable_map = {
+						name = army_states_map
+						target = root
+					}
+				}
+			}
+			add = {
+				value = 5
+				subtract = "scope:country.variable_map(army_states_map|root)"
+				multiply = 20
+			}
 		}
 
 		if = {
@@ -976,33 +1019,16 @@ decree_enlistment_efforts = {
 					OR = {
 						has_strategy = ai_strategy_unify_germany
 						has_strategy = ai_strategy_unify_italy
-						is_involved_in_journal_entry = je_peru_bolivia
 					}
 				}
 			}
 			multiply = 5.0
 		}
-
-		if = {
-			limit = {
-				any_scope_building = {
-					is_building_type = building_naval_administration
-					count >= 5
-				}
-			}
-			add = 50
-		}
-		if = {
-			limit = {
-				any_scope_building = {
-					is_building_type = building_naval_administration
-					count >= 10
-				}
-			}
-			add = 50
-		}
 	}
 }
+
+#decree_enlistment_efforts_tsarpoints = {
+#}
 
 decree_establish_missions = {
 	texture = "gfx/interface/icons/decree/decree_establish_missions.dds"
@@ -1172,14 +1198,5 @@ decree_establish_missions = {
 			multiply = 0.1
 		}
 
-		if = {
-			limit = {
-				scope:country = {
-					has_journal_entry = je_colonize_korea
-				}
-				is_in_geographic_region = geographic_region_korea
-			}
-			add = 500
-		}
 	}
 }

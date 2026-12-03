@@ -1,0 +1,179 @@
+glorious_revolution_coup_trigger = { # To mirror the conditions of Isabella II's dethroning
+    AND = {
+        has_dlc_feature = ip4_content
+        has_journal_entry = je_the_two_spains
+        has_law = law_type:law_monarchy
+        var:two_spains_tension_current_var >= 50
+        ruler ?= { popularity <= define:NCharacters|POPULARITY_LIKED_THRESHOLD }
+        has_gov_regency = no
+    }
+}
+
+dynastic_coup_trigger = {
+    scope:golpista_general ?= {
+        NOT = {  # Not a republican's main priority
+            law_stance = {
+                law = law_type:law_monarchy
+                value <= disapprove
+            }
+        }
+    }
+    OR = {
+        carlist_coup_trigger = yes
+        isabelline_coup_trigger = yes
+        miguelist_coup_trigger = yes
+        constitutional_portugal_coup_trigger = yes
+        orleanist_coup_trigger = yes
+        bonapartist_coup_trigger = yes
+        legitimist_coup_trigger = yes
+    }
+}
+carlist_coup_trigger = {
+    AND = {
+        OR = {
+            c:SPA ?= ROOT
+            ROOT = { was_formed_from = SPA }
+        }
+        has_law = law_type:law_monarchy
+        scope:golpista_general ?= {
+            character_has_carlist_ideology = yes
+        }
+        ROOT.ruler ?= {
+            NOT = {
+                character_has_carlist_ideology = yes
+            }
+        }
+    }
+}
+
+isabelline_coup_trigger = {
+    AND = {
+        OR = {
+            c:SPA ?= ROOT
+            ROOT = { was_formed_from = SPA }
+        }
+        has_law = law_type:law_monarchy
+        scope:golpista_general ?= {
+            OR = {
+                has_liberal_ideology = yes
+                has_progressive_ideology = yes
+            }
+        }
+        ROOT.ruler ?= {
+            character_has_carlist_ideology = yes
+        }
+    }
+}
+
+miguelist_coup_trigger = {
+    AND = {
+        OR = {
+            c:POR ?= ROOT
+            ROOT = { was_formed_from = POR }
+        }
+        has_law = law_type:law_monarchy
+        scope:golpista_general ?= {
+            character_has_miguelist_ideology = yes
+        }
+        ROOT.ruler ?= {
+            NOT = {
+                character_has_miguelist_ideology = yes
+            }
+        }
+    }
+}
+
+constitutional_portugal_coup_trigger = {
+    AND = {
+        OR = {
+            c:POR ?= ROOT
+            ROOT = { was_formed_from = POR }
+        }
+        has_law = law_type:law_monarchy
+        scope:golpista_general ?= {
+            OR = {
+                has_liberal_ideology = yes
+                has_progressive_ideology = yes
+            }
+        }
+        ROOT.ruler ?= {
+            character_has_miguelist_ideology = yes
+        }
+    }
+}
+
+orleanist_coup_trigger = {
+    always = no
+}
+
+bonapartist_coup_trigger = {
+    always = no
+}
+
+legitimist_coup_trigger = {
+    always = no
+}
+
+ai_russia_orthodox_balkan_client = {
+    NOT = { c:RUS ?= this }
+    country_has_state_religion = rel:orthodox
+    OR = {
+        country_has_primary_culture = cu:serb
+        country_has_primary_culture = cu:romanian
+        country_has_primary_culture = cu:bulgarian
+        country_has_primary_culture = cu:greek
+    }
+    capital ?= {
+        is_in_geographic_region = geographic_region_balkans
+    }
+}
+
+ai_russia_client_outside_bloc = {
+    ai_russia_orthodox_balkan_client = yes
+    NOT = { is_in_same_power_bloc = c:RUS }
+}
+
+ai_has_systemic_protect_reason = {
+    country_rank > $TARGET$.country_rank
+
+    OR = {
+        AND = { # A weaker independent country
+            has_overlapping_interests = $TARGET$
+            $TARGET$ = { is_subject = no }
+        }
+        any_rival_country = { # Potential buffer state against rival
+            has_strategic_adjacency = $TARGET$
+        }
+
+        ai_is_regional_objective_protect_target = { TARGET = $TARGET$ }
+    }
+
+    can_reach_target_country_to_protect = { TARGET_COUNTRY = $TARGET$ }
+}
+
+ai_is_threatening_neighbor = {
+    "ai_army_comparison($TARGET$)" > 0
+    OR = {
+        has_diplomatic_pact = {
+            who = $TARGET$
+            type = rivalry
+        }
+        has_attitude = {
+            who = $TARGET$
+            attitude = belligerent
+        }
+        has_attitude = {
+            who = $TARGET$
+            attitude = antagonistic
+        }
+        has_attitude = {
+            who = $TARGET$
+            attitude = domineering
+        }
+    }
+    has_strategic_adjacency = $TARGET$
+}
+
+ai_russia_article_partner_is_pending_client = {
+    scope:other_country ?= { ai_russia_client_outside_bloc = yes }
+}

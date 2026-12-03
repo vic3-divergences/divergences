@@ -100,6 +100,36 @@ ai_has_enact_weight_modifier_journal_entries = {
 			}
 			scope:law = imposed_law
 		}
+		AND = {
+			has_strategy = ai_strategy_confrontation_agenda
+			has_journal_entry = je_state_and_revolution
+			OR = {
+				scope:law.type = law_type:law_communal_administration
+				scope:law.type = law_type:law_revolutionary_guard
+				scope:law.type = law_type:law_factory_councils
+			}
+		}
+		AND = {
+			has_strategy = ai_strategy_consolidation_agenda
+			has_journal_entry = je_state_and_revolution
+			OR = {
+				scope:law.type = law_type:law_mass_conscription
+				scope:law.type = law_type:law_appointed_bureaucrats
+			}
+		}
+		AND = {
+			has_strategy = ai_strategy_confrontation_agenda
+			has_journal_entry = je_social_revolution
+			OR = {
+				scope:law.type = law_type:law_multicultural
+				scope:law.type = law_type:law_womens_suffrage
+				scope:law.type = law_type:law_no_colonial_affairs
+				scope:law.type = law_type:law_public_schools
+				scope:law.type = law_type:law_public_health_insurance
+				scope:law.type = law_type:law_old_age_pension
+				scope:law.type = law_type:law_worker_protections
+			}
+		}
 	}
 }
 
@@ -123,14 +153,6 @@ has_je_conquest_reason = {
 			$TARGET$ = {
 				has_journal_entry = je_china_reunification
 			}
-		}
-		AND = {
-			has_journal_entry = je_reclaiming_pannonia
-			$TARGET$ = {
-				any_scope_state = {
-					state_region = { is_homeland = cu:hungarian }
-				}			
-			}			
 		}
 		AND = {
 			has_journal_entry = je_romanian_unification
@@ -233,4 +255,145 @@ ai_can_incorporate_state = {
 ai_opium_dealer_no_alliance_trigger = {
 	#This should never trigger, not until we have specific content
 	always = no
+}
+
+#For some reason these are for divided_monarchists only, but used in a bunch of events
+#keeping them as dummies because it would be a pain to replace manually, and in case we want to use them for DVG JEs
+
+ai_avoids_radicals = {
+	always = no
+	#OR = {
+	#	AND = {
+	#		has_journal_entry = je_divided_monarchists
+	#		divided_monarchists_ai_monarchist = yes
+	#	}
+	#}
+}
+
+ai_wants_radicals = {
+	always = no
+	#OR = {
+	#	AND = {
+	#		has_journal_entry = je_divided_monarchists
+	#		divided_monarchists_ai_republican = yes
+	#	}
+	#}
+}
+
+character_is_french_house = {
+	always = no
+	#OR = {
+	#	has_ideology = ideology:ideology_orleanist
+	#	has_ideology = ideology:ideology_legitimist
+	#	has_ideology = ideology:ideology_bonapartist
+	#}
+}
+
+character_is_rival_french_house = {
+	always = no
+	#owner ?= { divided_monarchists_ai_backs_monarchist = yes }
+	#character_is_french_house = yes
+	#NOT = { character_matches_divided_monarchists_ai_path = yes }
+}
+
+divided_monarchists_ai_rejects_law = {
+	ai_wants_radicals = yes
+	OR = {
+		scope:law.type ?= law_type:law_secret_police
+		scope:law.type ?= law_type:law_outlawed_dissent
+	}
+}
+ai_is_regional_objective_local_country = {
+	is_regional_objective_target_country = {
+		type = $TYPE$
+		target = $TARGET$
+	}
+}
+
+ai_is_regional_objective_state = {
+	is_regional_objective_target_state = {
+		type = $TYPE$
+		target = $STATE$
+	}
+}
+
+ai_is_regional_objective_subjugate_target = {
+	is_regional_objective_target_country = {
+		type = aro:ai_regional_objective_subjugate_country
+		target = $TARGET$
+	}
+}
+
+ai_is_regional_objective_protect_target = {
+	is_regional_objective_target_country = {
+		type = aro:ai_regional_objective_protect_country
+		target = $TARGET$
+	}
+}
+
+ai_has_regional_objective_befriend_reason = {
+	ai_is_regional_objective_local_country = {
+		TYPE = aro:ai_regional_objective_befriend_countries
+		TARGET = $TARGET$
+	}
+}
+aro_is_befriend_countries_target = {
+	is_local_country = $REGION$
+	country_rank < root.country_rank
+	relations:root <= relations_threshold:cordial
+	root = { can_reach_target_country_to_protect = { TARGET_COUNTRY = prev } }
+}
+
+aro_is_acquire_states_candidate = {
+	state_region = {
+		NOT = {
+			any_scope_state = { owner = root }
+		}
+	}
+	root = { can_reach_target_state_to_conquer = { TARGET_STATE = prev } }
+}
+
+aro_is_acquire_states_target = {
+	root = {
+		has_variable_map = aro_acquire_states_targets
+		is_key_in_variable_map = {
+			name = aro_acquire_states_targets
+			target = prev.state_region
+		}
+	}
+}
+ai_ceding_state_would_isolate_states = {
+	$STATE$ = { has_port_state = yes }
+	$RECEIVER$ = {
+		NOT = { market = $CEDER$.market }
+	}
+	NOT = {
+		$CEDER$.market = {
+			any_scope_country = {
+				any_scope_state = {
+					NOT = { this = $STATE$ }
+					has_port_state = yes
+					is_in_same_market_area = $STATE$
+				}
+			}
+		}
+	}
+	OR = {
+		AND = {
+			$STATE$ = {
+				NOT = { is_in_same_market_area = $CEDER$.capital }
+				any_neighbouring_state = {
+					is_in_same_market_area = $STATE$
+				}
+			}
+		}
+		AND = {
+			$STATE$ = { is_in_same_market_area = $CEDER$.capital }
+			$CEDER$ = {
+				any_scope_state = {
+					NOT = { is_in_same_market_area = $CEDER$.capital }
+				}
+			}
+		}
+	}
 }
