@@ -6,7 +6,11 @@
 	is_shown_when_inactive = {
 		
 	}
-
+	
+	activation_description = {
+		always = yes
+	}
+	
 	possible = {
 		
 	}
@@ -55,80 +59,99 @@
 			}  
 		}
 	}
+	
+	outcome = {
+        header = je_standard_completion_header
+        effect_header = je_standard_on_completion_header
+        color = "gold_positive"
+        conclusion_desc = je_standard_completion_conclusion_desc
+        trigger = {
+			calc_true_if = {
+				amount > 2 
 
-	complete = {
-		calc_true_if = {
-			amount > 2 
+				has_technology_researched = nationalism
 
-			has_technology_researched = nationalism
-
-			country_average_culture_and_religion_pop_acceptance = {
-				target = cu:panjabi
-				religion = rel:sikh
-				value < 60
-			}
-			any_scope_state = {
-				state_region = {
-						is_homeland = cu:panjabi
+				country_average_culture_and_religion_pop_acceptance = {
+					target = cu:panjabi
+					religion = rel:sikh
+					value < 60
+				}
+				any_scope_state = {
+					state_region = {
+							is_homeland = cu:panjabi
+						}
+					radical_fraction = {
+						value > 0.25
 					}
-				radical_fraction = {
-					value > 0.25
+				}
+				cu:panjabi = {
+					culture_current_fervor > 29
 				}
 			}
-			cu:panjabi = {
-				culture_current_fervor > 29
+		}
+		}
+        effect = {
+			#set_variable = dvg_panjabi_revolt_complete
+			trigger_event = {
+				id = dvg_afghanistan.2
 			}
 		}
-	}
-	
-	on_complete = {
-		#set_variable = dvg_panjabi_revolt_complete
-		trigger_event = {
-			id = dvg_afghanistan.2
-		}
-	}
-	
-	fail = {
-		has_technology_researched = pan-nationalism
-		calc_true_if = {
-			amount > 2
+        event_outcome_desc = {
+		} # complex desc like a status_desc field
+    }
+
+    outcome = {
+        header = je_standard_failure_header
+        effect_header = je_standard_on_failure_header
+        color = "blue_negative"
+        conclusion_desc = je_standard_failure_conclusion_desc
+        trigger = {
+			has_technology_researched = pan-nationalism
+			calc_true_if = {
+				amount > 2
 
 
-			country_average_culture_and_religion_pop_acceptance = {
-				target = cu:panjabi
-				religion = rel:sikh
-				value > 60
-			}
+				country_average_culture_and_religion_pop_acceptance = {
+					target = cu:panjabi
+					religion = rel:sikh
+					value > 60
+				}
 
-			cu:panjabi = {
-				culture_current_fervor < 20
-			}
-			average_sol_for_religion = {
-				target = rel:sikh
-				value > 14.9
-			}
-			average_sol_for_culture = {
-				target = cu:panjabi
-				value > 14.9
+				cu:panjabi = {
+					culture_current_fervor < 20
+				}
+				average_sol_for_religion = {
+					target = rel:sikh
+					value > 14.9
+				}
+				average_sol_for_culture = {
+					target = cu:panjabi
+					value > 14.9
+				}
 			}
 		}
-		
-	}
+		has_technology_researched = egalitarianism
+		}
+        effect = {
+			set_variable = dvg_sikh_accepted
+			trigger_event = {
+				id = dvg_afghanistan.3
+			}
+		}
+    }
 	
-	on_fail = {
-		set_variable = dvg_sikh_accepted
-		trigger_event = {
-			id = dvg_afghanistan.3
+    outcome = {
+        flags = { hidden invalid_outcome }
+        conclusion_desc = je_standard_failure_conclusion_desc
+        trigger = {
+			NOT = {
+				has_state_in_state_region = STATE_PUNJAB
+				has_state_in_state_region = STATE_HILL_PUNJAB
+			}
 		}
-	}
+        effect = {}
+    }
 
-	invalid = { 
-	NAND = {
-			has_state_in_state_region = STATE_PUNJAB
-			has_state_in_state_region = STATE_HILL_PUNJAB
-		}
-	}
-	
 	current_value = {
 		value = root.var:punjab_var
 	}
@@ -147,7 +170,11 @@ je_panjabi_revolt2 = {
 	icon = "gfx/interface/icons/invention_icons/nationalism.dds"
 
 	group = je_group_internal_affairs
-
+	
+	activation_description = {
+		always = yes
+	}
+	
 	is_shown_when_inactive = {
 		any_scope_state = {
 			state_region = s:STATE_PUNJAB
@@ -180,42 +207,47 @@ je_panjabi_revolt2 = {
 		}
 	}
 
-	complete = {
-		# If-else clause to avoid errors because of missing variable before JE activates
-		trigger_if = {
+	outcome = {
+        header = je_standard_completion_header
+        effect_header = je_standard_on_completion_header
+        color = "gold_positive"
+        conclusion_desc = je_standard_completion_conclusion_desc
+        trigger = {
+			# If-else clause to avoid errors because of missing variable before JE activates
+			trigger_if = {
 			limit = { exists = var:punjab_var }
 			scope:journal_entry = { is_goal_complete = yes }
+			}
+			is_at_war = yes
 		}
-		is_at_war = yes
-		
-		
-		
-	}
-	
-	on_complete = {
-		#set_variable = dvg_panjabi_revolt_complete
-		trigger_event = {
-			id = dvg_persia.2
+        effect = {
+			#set_variable = dvg_panjabi_revolt_complete
+			trigger_event = {
+				id = dvg_persia.2
+			}
 		}
-	}
-	
-	fail = {
-		NOT = { has_law = law_type:law_total_separation }
-		OR = {
-			NOT = {owns_entire_state_region = STATE_PUNJAB}
-			cultural_acceptance_base = { target = cu:panjabi value >= acceptance_status_5 }
-		}
-		
+        event_outcome_desc = {} # complex desc like a status_desc field
+    }
 
-	}
-	
-	on_fail = {
-		set_variable = dvg_sikh_accepted
-		trigger_event = {
-			id = dvg_persia.3
+    outcome = {
+        header = je_standard_failure_header
+        effect_header = je_standard_on_failure_header
+        color = "blue_negative"
+        conclusion_desc = je_standard_failure_conclusion_desc
+        trigger = {
+			NOT = { has_law = law_type:law_total_separation }
+			OR = {
+				NOT = {owns_entire_state_region = STATE_PUNJAB}
+				cultural_acceptance_base = { target = cu:panjabi value >= acceptance_status_5 }
+			}
 		}
-	}
-
+        effect = {
+			set_variable = dvg_sikh_accepted
+			trigger_event = {
+				id = dvg_persia.3
+			}
+		}
+    }
 	
 	current_value = {
 		value = root.var:punjab_var
