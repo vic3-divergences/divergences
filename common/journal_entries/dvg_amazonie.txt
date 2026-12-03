@@ -228,6 +228,27 @@
         conclusion_desc = je_standard_failure_conclusion_desc
         trigger = {
 			#This is normally ended by deal with Russia, but there is also an odd edgecase where c:AMA no longer borders c:PLU
+			OR = {
+				has_variable = mon_stop_raiding_deal #normal way to end JE
+				NOR = {
+					exists = c:AMA
+					exists = c:PLU
+					c:PLU = this #can't become Amazonie or Equinoxea
+				}
+				NOT = {
+					hidden_trigger = { #kills errors
+						any_neighbouring_state = { # Turkey must be neighbor, unless it's fighting a civil war.
+							OR = {
+								c:AMA ?= owner
+								AND = {
+									exists = owner.civil_war_origin_country
+									c:AMA ?= owner.civil_war_origin_country
+								}
+							}
+						}
+					}
+				}
+			}
 		}
         effect = {
 			end_raiding_cleanup = yes
@@ -343,13 +364,6 @@ je_ama_raided = {
 		}
 	}
 
-    outcome = {
-        flags = { hidden invalid_outcome }
-        conclusion_desc = je_standard_failure_conclusion_desc
-        trigger = {}
-        effect = {}
-    }
-
 	outcome = {
         header = je_standard_completion_header
         effect_header = je_standard_on_completion_header
@@ -357,15 +371,17 @@ je_ama_raided = {
         conclusion_desc = je_standard_completion_conclusion_desc
         trigger = {
 			OR = {
-			NOT = {
-				exists = c:PLU
-			}
-			c:PLU ?= {
-				OR = {
-					is_country_alive = no
-					is_subject_of = ROOT
-				 }
-			}
+				AND = {
+					NOT = { exists = c:PLU }
+					NOT = { war_may_restore_country = PLU }
+				}
+				c:PLU ?= {
+					OR = {
+						is_country_alive = no
+						is_subject_of = ROOT
+					 }
+					NOT = { has_war_with = root }
+				}
 			}
 		}
         effect = {
@@ -410,15 +426,6 @@ je_ama_raided = {
             # }
         # }
 		} # complex desc like a status_desc field
-    }
-
-    outcome = {
-        header = je_standard_failure_header
-        effect_header = je_standard_on_failure_header
-        color = "blue_negative"
-        conclusion_desc = je_standard_failure_conclusion_desc
-        trigger = {}
-        effect = {}
     }
 
 	weight = 100
@@ -1550,6 +1557,13 @@ je_nouvelle_mali = {
 			}
 		}
         event_outcome_desc = {} # complex desc like a status_desc field
+    }
+	outcome = {
+        header = JOURNAL_ENTRY_TIMEOUT
+		effect_header = JOURNAL_ENTRY_ON_TIMEOUT
+		flags = { timeout }
+		conclusion_desc = JOURNAL_ENTRY_TIMEOUT_CONCLUSION_DESC
+        effect = {}
     }
 
 	timeout = 9000
