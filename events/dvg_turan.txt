@@ -49,21 +49,9 @@ dvg_turan.1 = {
 		}
 	}
 
-	#No to Turan nonsense
+	#Bye
 	option = {
 		name = dvg_turan.1.a
-		
-
-		
-		
-
-		ai_chance = {
-			base = 1
-		}
-	}	
-	#We will fund this
-	option = {
-		name = dvg_turan.1.b
 		default_option = yes
 
 		add_modifier = {
@@ -91,11 +79,7 @@ dvg_turan.1 = {
 		scope:vambery_scope = {
 			transfer_character = scope:turan_event_country
 		}
-		
-		ai_chance = {
-			base = 100
-		}
-	}
+	}	
 	
 }
 #A traveller from the West
@@ -154,7 +138,7 @@ dvg_turan.2 = {
 		
 
 		ai_chance = {
-			base = 1
+			base = 100
 		}
 	}	
 	#He needs to GTFO
@@ -173,7 +157,7 @@ dvg_turan.2 = {
 		}
 		
 		ai_chance = {
-			base = 100
+			base = 1
 		}
 	}
 	
@@ -360,7 +344,7 @@ dvg_turan.4 = {
 		
 
 		ai_chance = {
-			base = 1
+			base = 100
 		}
 	}	
 	#He needs to GTFO
@@ -406,13 +390,13 @@ dvg_turan.4 = {
 		}
 		
 		ai_chance = {
-			base = 100
+			base = 1
 		}
 	}
 	
 }
 
-#A traveller from the West
+#A Vambery finishes studies
 dvg_turan.5 = {
 	type = country_event
 	placement = ROOT
@@ -443,29 +427,25 @@ dvg_turan.5 = {
 		}
 	}
 
-	#He is welcome
+	#He gone
 	option = {
 		name = dvg_turan.5.a
-		
+		default_option = yes
 
-
+		hidden_effect = {
+			c:HUN = {
+				trigger_event = { 
+					id = dvg_turan.6
+					days = 180
+				}
+			}
+		}
 		
 
 		ai_chance = {
 			base = 1
 		}
 	}	
-	#He needs to GTFO
-	option = {
-		name = dvg_turan.5.b
-		default_option = yes
-
-		
-		
-		ai_chance = {
-			base = 100
-		}
-	}
 	
 }
 
@@ -492,8 +472,6 @@ dvg_turan.6 = {
 	trigger = {
 	}
 	immediate = {
-		set_global_variable = turan_book_published
-
 		random_scope_character = {
 			limit = {
 				has_variable = vambery_variable
@@ -515,39 +493,18 @@ dvg_turan.6 = {
 			add_trait = literary
 			add_modifier = modifier_prolific_author
 		}
-
-		random_country = {
-			limit = {
-				has_technology_researched = romanticism
-			}
-			trigger_event = {
-				id = dvg_turan.7
-				days = 200
-			}
+		trigger_event = {
+			id = dvg_turan.7
+			days = 200
 		}
 
 		ai_chance = {
 			base = 1
 		}
 	}	
-	#He needs to GTFO
-	option = {
-		name = dvg_turan.6.b
-		default_option = yes
-
-		add_radicals = {
-			value = 0.15
-			interest_group = ig:ig_intelligentsia
-		}
-		
-		
-		ai_chance = {
-			base = 100
-		}
-	}
 }
 
-#A traveller from the West
+#PROOF THAT MAGYAR IS TURKEY
 dvg_turan.7 = {
 	type = country_event
 	placement = ROOT
@@ -570,15 +527,16 @@ dvg_turan.7 = {
 	trigger = {
 	}
 	immediate = {
+		set_global_variable = dvg_turanism_spread
 		random_primary_culture = {
 			save_scope_as = primary_culture_scope
 		}
 	}
 
-	#Promote Pan-Turanism
+	#Claim all Turans
 	option = {
 		name = dvg_turan.7.a
-		
+		default_option = yes
 
 		if = {
 			limit = {
@@ -586,54 +544,35 @@ dvg_turan.7 = {
 			}
 			add_technology_progress = {
 				technology = pan-nationalism
-				progress = 3500
+				progress = 10000
 			}
 		}
 		add_loyalists = {
 			value = 0.15
-			interest_group = ig:ig_intelligentsia
+			culture = cu:hungarian
 		}
-
+		every_scope_state = {
+			limit = {
+				is_homeland_of_country_cultures = c:TNI
+			}
+			add_claim = c:HUN
+		}
+		hidden_effect = {
+			random_country = {
+				limit = {
+					dvg_turan_join_culture = yes
+				}
+				trigger_event = dvg_turan.8
+			}
+		}
 		ai_chance = {
-			base = 1
+			base = 100
 		}
 	}	
-	#Ban this nonsense
-	option = {
-		name = dvg_turan.7.b
-		default_option = yes
-
-		add_loyalists = {
-			value = 0.15
-			culture = scope:primary_culture_scope
-		}
-		add_radicals = {
-			value = 0.15
-			interest_group = ig:ig_intelligentsia
-		}
-		
-		ai_chance = {
-			base = 100
-		}
-	}
-	#Convert to Gelugpa Buddhism
-	option = {
-		name = dvg_turan.7.c
-		every_scope_pop = { # presumably this is what was meant? this was just lacking a scope before so it did nothing 
-			change_pop_religion = {
-				target = rel:gelugpa
-				value = 0.15
-			}
-		}
-		
-		ai_chance = {
-			base = 100
-		}
-	}
 	
 }
 
-#NEET guy disappears
+#Turanic countries join hungry
 dvg_turan.8 = {
 	type = country_event
 	placement = ROOT
@@ -656,128 +595,61 @@ dvg_turan.8 = {
 	trigger = {
 	}
 	immediate = {
-		random_country = {
-			limit = {
-				empty_agitator_slots >= 1
-				has_law = law_type:law_monarchy
-				is_in_geographic_region = geographic_region_europe
-			}
-			save_scope_as = isekai_scope
-		}
 	}
 
-	#He is welcome
+	#YE
 	option = {
 		name = dvg_turan.8.a
 		
 	
-		scope:isekai_scope = {
-			trigger_event = {
-				id = dvg_turan.8
+		add_radicals = {
+			value = 0.1
+		}
+		c:HUN = {
+			annex = ROOT
+		}
+		hidden_effect = {
+			random_country = {
+				limit = {
+					dvg_turan_join_culture = yes
+				}
+				trigger_event = {
+					id = dvg_turan.8
+					days = 14
+				}
 			}
 		}
-
 		ai_chance = {
-			base = 1
+			base = 10
 		}
 	}	
-	#He needs to GTFO
+	#NO
 	option = {
 		name = dvg_turan.8.b
 		default_option = yes
 
-		play_as = scope:isekai_scope
-		
-		scope:isekai_scope = {
-			trigger_event = {
-				id = dvg_turan.8
-			}
-		}
-
-		ai_chance = {
-			base = 100
-		}
-	}
-}
-
-#NEET guy appears in random European country
-dvg_turan.9 = {
-	type = country_event
-	placement = ROOT
-
-	title = dvg_turan.9.t
-	desc = dvg_turan.9.d
-	flavor = dvg_turan.9.f
-
-	event_image = {
-		video = "gfx/event_pictures/asia_buddhism.bk2"
-	}
-
-	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
-	on_opened_soundeffect = "event:/SFX/Events/southamerica/aristocrats"
-
-	icon = "gfx/interface/icons/event_icons/event_fire.dds"
-
-	duration = 3
-
-	trigger = {
-	}
-	immediate = {
-		create_character = {
-			historical = yes
-			culture = cu:japanese
-			is_agitator = yes
-			birth_date = 1827.12.25
-			interest_group = ig:ig_petty_bourgeoisie
-			ideology = ideology_adventurer
-			traits = {
-				romantic
-
-				basic_entrepreneur
-
-				grifter 
-			}
-			on_created = {
-				set_variable = oriental_hero
-			}
-			save_scope_as = oriental_hero_scope
-		}
-	}
-
-	#He is welcome
-	option = {
-		name = dvg_turan.9.a
-		default_option = yes
-	
-		scope:oriental_hero_scope = {
-			add_trait = immortal
+		add_loyalists = {
+			value = 0.05
 		}
 		hidden_effect = {
-			trigger_event = {
-				id = dvg_turan.10
-				days = 365
+			random_country = {
+				limit = {
+					dvg_turan_join_culture = yes
+				}
+				trigger_event = {
+					id = dvg_turan.8
+					days = 14
+				}
 			}
 		}
-
-		ai_chance = {
-			base = 1
-		}
-	}	
-	#He needs to GTFO
-	option = {
-		name = dvg_turan.9.b
-
-		scope:oriental_hero_scope = {
-			exile_character = yes
-		}
-		
 		ai_chance = {
 			base = 100
 		}
 	}
 }
 
-#NEET guy is still alive
+
+#Turanism achieved
 dvg_turan.10 = {
 	type = country_event
 	placement = ROOT
@@ -800,67 +672,33 @@ dvg_turan.10 = {
 	trigger = {
 	}
 	immediate = {
-		random_scope_character = {
-			limit = {
-				has_variable = oriental_hero
-			}
-			save_scope_as = oriental_hero_scope
-		}
+		remove_global_variable = dvg_turanism_spread
 	}
 
-	#He is welcome
+	#YEs sir
 	option = {
 		name = dvg_turan.10.a
 		default_option = yes
 	
-		scope:oriental_hero_scope = {
-			set_interest_group = ig:ig_armed_forces
-			remove_trait = immortal
-			if = {
-				limit = {
-					NOT = {
-						has_role_of_type = general
-					}
-				}
-				add_character_role = general
-			}
-			add_commander_rank = 1
-			add_trait = celebrity_commander
+		add_loyalists = {
+			value = 0.25
 		}
-
 		ai_chance = {
-			base = 1
+			base = 80
 		}
 	}	
-	#He needs to GTFO
+	#yes sir but buddhism
 	option = {
 		name = dvg_turan.10.b
 
-		scope:oriental_hero_scope = {
-			set_as_interest_group_leader = yes
-			remove_trait = immortal
+		set_state_religion = rel:gelugpa
+		every_scope_pop = {
+			change_pop_religion = {
+				target = rel:gelugpa
+				value = 0.25
 		}
-		
 		ai_chance = {
-			base = 100
-		}
-	}
-
-	option = {
-		name = dvg_turan.10.b
-
-		scope:oriental_hero_scope = {
-			add_modifier = {
-				name = on_the_run
-				months = 60
-				is_decaying = yes
-			}
-			remove_trait = immortal
-			exile_character = yes
-		}
-		
-		ai_chance = {
-			base = 100
+			base = 10
 		}
 	}
 }
