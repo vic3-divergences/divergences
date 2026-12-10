@@ -1,1 +1,134 @@
-﻿
+﻿namespace = french_pretenders
+
+french_pretenders.6 = { # Second Republic
+	type = country_event
+	placement = ROOT
+
+	title = french_pretenders.6.t
+	desc = french_pretenders.6.d
+	flavor = french_pretenders.6.f
+
+	event_image = {
+		video = "votp_realist_household"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+
+	duration = 3
+
+	dlc = dlc004
+
+	cooldown = { days = normal_modifier_time }
+
+	trigger = {
+		# Triggered by JE
+	}
+	immediate = {
+		ruler = {
+			save_scope_as = old_ruler_scope
+			set_temporary_event_immortality = { DURATION = 3 }
+		}
+		springtime_save_conservative_laws = yes
+		forest_of_bayonets_add_progress = { PROGRESS = 50 }
+		if = {
+			limit = {
+				NOT = {
+					has_law = law_type:law_parliamentary_republic
+				}
+			}
+			activate_law = law_type:law_parliamentary_republic
+		}
+		if = {
+			limit = {
+				NOT = {
+					has_law = law_type:law_universal_suffrage
+				}
+			}
+			activate_law = law_type:law_universal_suffrage
+		}
+		if = {
+			limit = {
+				NOT = {
+					has_law = law_type:law_right_of_assembly
+				}
+			}
+			activate_law = law_type:law_right_of_assembly
+		}
+		if = {
+			limit = {
+				NOT = {
+					has_law = law_type:law_national_guard
+				}
+			}
+			activate_law = law_type:law_national_guard
+		}
+		if = {
+			limit = {
+				has_law_or_variant = law_type:law_hereditary_bureaucrats
+			}
+			activate_law = law_type:law_appointed_bureaucrats
+		}
+		set_variable = had_springtime_revolution
+		set_variable = { name = recent_coup_or_revolution_var value = 0 }
+		scope:old_ruler_scope ?= {
+			exile_character_with_martyrdom = yes
+		}
+		every_interest_group = {
+			limit = {
+				is_insurrectionary = yes
+			}
+			abandon_revolution = yes
+		}
+		set_immune_to_revolutions = yes
+		trigger_event = { id = french_pretenders.11 days = 5 }
+		update_party_support = yes
+	}
+	option = {
+		name = french_pretenders.6.a
+		default_option = yes
+		custom_tooltip = {
+			text = exile_old_ruler_tt
+		}
+		custom_tooltip = french_pretenders_6_forest_of_bayonets_tt
+		set_variable = france_had_revolution
+		random_interest_group = {
+			limit = {
+				ig_counts_as_marginal = no
+				law_stance = {
+					law = law_type:law_presidential_republic
+					value > neutral
+				}
+			}
+			leader = {
+				set_character_as_ruler = yes
+			}
+		}
+		custom_tooltip = french_pretenders_6_revolution_ends_tt
+		if = {
+			limit = {
+				country_has_voting_franchise = yes
+				in_election_campaign = no
+			}
+			call_election = {
+				months = 3
+			}
+		}
+		update_party_support = yes
+		trigger_event = { id = peoples_springtime.10 days = 7 popup = yes }
+	}
+	after = {
+		revoke_temporary_event_immortality = { CHARACTER = scope:old_ruler_scope }
+		je_divided_monarchists_cleanup = yes
+	}
+}
+french_pretenders.11 = {
+	type = country_event
+	hidden = yes
+	dlc = dlc004
+
+	immediate = {
+		set_immune_to_revolutions = no
+	}
+}
