@@ -1,1 +1,1086 @@
-﻿
+﻿namespace = positivism
+
+positivism.1 = {
+	type = country_event
+	placement = root
+
+	gui_window = event_window_1char_tabloid
+	left_icon = scope:comte_scope
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	on_opened_soundeffect = "event:/SFX/Events/misc/1Character_Banner"
+
+	duration = 3
+
+	# Intentionally not DLC locked
+
+	title = positivism.1.t
+	desc = positivism.1.d
+	flavor = positivism.1.f
+
+	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+
+	cooldown = { days = normal_modifier_time }
+
+	trigger = {
+		# triggered by on_action - on_monthly_pulse_country
+		NOT = {
+			has_global_variable = positivism_invented
+		}
+		game_date >= 1842.6.1
+		any_scope_state = {
+			state_region = s:STATE_ILE_DE_FRANCE
+		}
+	}
+
+	immediate = {
+		create_character = {
+			template = fra_auguste_comte_character_template
+			save_scope_as = comte_scope
+			on_created = {
+				set_temporary_event_immortality = { DURATION = 3 }
+			}
+		}
+		random_scope_state = {
+			limit = {
+				state_region = s:STATE_ILE_DE_FRANCE
+			}
+			save_scope_as = paris_scope
+		}
+		set_global_variable = positivism_invented
+	}
+
+	option = {
+		name = positivism.1.a
+		default_option = yes
+		scope:comte_scope.interest_group ?= {
+			add_modifier = {
+				name = modifier_positivist_teaching
+				days = short_modifier_time
+			}
+		}
+		hidden_effect = {
+			revoke_temporary_event_immortality = { CHARACTER = scope:comte_scope }
+			scope:comte_scope ?= {
+				retire_character = yes
+			}
+		}
+	}
+
+	option = {
+		name = positivism.1.b
+		trigger = {
+			can_research = philosophical_pragmatism
+			NOT = {
+				has_technology_researched = philosophical_pragmatism
+			}
+		}
+		if = {
+			limit = {
+				can_research = philosophical_pragmatism
+				NOT = {
+					has_technology_researched = philosophical_pragmatism
+				}
+			}
+			add_technology_progress = { progress = 4150 technology = philosophical_pragmatism }
+		}
+		hidden_effect = {
+			revoke_temporary_event_immortality = { CHARACTER = scope:comte_scope }
+			scope:comte_scope ?= {
+				retire_character = yes
+			}
+		}
+	}
+
+	option = {
+		name = positivism.1.c
+		custom_tooltip = {
+			text = comte_recruited_tt
+			scope:comte_scope = {
+				replace_character_roles = { add = { agitator } remove_all = yes }
+			}
+		}
+	}
+
+	after = {
+		revoke_temporary_event_immortality = { CHARACTER = scope:comte_scope }
+	}
+}
+
+positivism.2 = {
+	type = country_event
+	placement = root
+
+	duration = 3
+
+	dlc = dlc008
+
+	title = positivism.2.t
+	desc = positivism.2.d
+	flavor = positivism.2.f
+
+	event_image = {
+		video = "europenorthamerica_capitalists_meeting"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+
+	cooldown = { days = normal_modifier_time }
+
+	trigger = {
+		# Triggered by JE
+	}
+
+	immediate = {
+		random_interest_group = {
+			limit = {
+				OR = {
+					is_interest_group_type = ig_industrialists
+					is_interest_group_type = ig_petty_bourgeoisie
+					is_interest_group_type = ig_intelligentsia
+					is_interest_group_type = ig_armed_forces
+				}
+			}
+			save_scope_as = positivist_ig
+		}
+		create_character = {
+			is_agitator = yes
+			religion = rel:atheist
+			ideology = ideology:ideology_positivist
+			interest_group = scope:positivist_ig
+			on_created = {
+				set_temporary_event_immortality = { DURATION = 3 }
+				add_modifier = {
+					name = modifier_positivist_doctrinaire
+				}
+			}
+			save_scope_as = positivist_agitator
+		}
+		capital = {
+			save_scope_as = positivist_church_state
+		}
+	}
+
+	option = {
+		name = positivism.2.a
+		default_option = yes
+		scope:positivist_agitator.interest_group ?= {
+			add_modifier = {
+				name = modifier_positivist_influence
+				days = normal_modifier_time
+			}
+		}
+		scope:positivist_church_state = {
+			add_modifier = {
+				name = modifier_positivist_church
+				days = long_modifier_time
+			}
+		}
+		custom_tooltip = {
+			text = positivists_advance_20
+			je:je_positivist_movement ?= {
+				add_progress = { value = 20 name = positivist_progress_bar }
+			}
+		}
+		if = {
+			limit = {
+				NOT = {
+					any_political_movement = {
+						is_political_movement_type = movement_positivist
+					}
+				}
+			}
+			create_political_movement = { type = movement_positivist }
+		}
+	}
+
+	option = {
+		name = positivism.2.b
+		scope:positivist_agitator.interest_group ?= {
+			add_modifier = {
+				name = modifier_positivist_influence_against
+				days = normal_modifier_time
+			}
+		}
+		scope:positivist_church_state = {
+			add_modifier = {
+				name = modifier_positivist_church
+				days = long_modifier_time
+				multiplier = 0.5
+			}
+		}
+		custom_tooltip = {
+			text = positivists_advance_5
+			je:je_positivist_movement ?= {
+				add_progress = { value = 5 name = positivist_progress_bar }
+			}
+		}
+		if = {
+			limit = {
+				NOT = {
+					any_political_movement = {
+						is_political_movement_type = movement_positivist
+					}
+				}
+			}
+			create_political_movement = { type = movement_positivist }
+		}
+	}
+
+	after = {
+		revoke_temporary_event_immortality = { CHARACTER = scope:positivist_agitator }
+	}
+}
+
+positivism.3 = {
+	type = country_event
+	placement = root
+
+	duration = 3
+
+	dlc = dlc008
+
+	title = positivism.3.t
+	desc = positivism.3.d
+	flavor = positivism.3.f
+
+	event_image = {
+		video = "votp_agitator_speaking"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+
+	cooldown = { days = normal_modifier_time }
+
+	trigger = {
+		#Triggered by JE
+	}
+
+	immediate = {
+		root = {
+			save_scope_as = home_country_scope
+		}
+		set_variable = positivism_done
+	}
+
+	option = {
+		name = positivism.3.a
+		default_option = yes
+		if = {
+			limit = {
+				has_variable = positivism_progress_var
+			}
+			if = {
+				limit = {
+					var:positivism_progress_var >= 85
+				}
+				add_modifier = {
+					name = modifier_positivist_society_reward
+					days = normal_modifier_time
+					multiplier = 1.5
+				}
+			}
+			else_if = {
+				limit = {
+					var:positivism_progress_var >= 65
+				}
+				add_modifier = {
+					name = modifier_positivist_society_reward
+					days = normal_modifier_time
+					multiplier = 1
+				}
+			}
+			else = {
+				add_modifier = {
+					name = modifier_positivist_society_reward
+					days = normal_modifier_time
+					multiplier = 0.5
+				}
+			}
+		}
+		else = { # Backup
+			add_modifier = {
+				name = modifier_positivist_society_reward
+				days = normal_modifier_time
+				multiplier = 1
+			}
+		}
+	}
+
+	option = {
+		name = positivism.3.b
+		if = {
+			limit = {
+				has_variable = positivism_progress_var
+			}
+			if = {
+				limit = {
+					var:positivism_progress_var >= 85
+				}
+				every_interest_group = {
+					limit = {
+						any_scope_character = {
+							has_ideology = ideology:ideology_positivist
+							OR = {
+								is_interest_group_leader = yes
+								prominence >= define:NCharacters|PROMINENCE_IMPORTANT_THRESHOLD
+							}
+						}
+					}
+					add_modifier = {
+						name = modifier_positivist_leaders_reward
+						days = normal_modifier_time
+						multiplier = 2
+					}
+				}
+			}
+			else_if = {
+				limit = {
+					var:positivism_progress_var >= 65
+				}
+				every_interest_group = {
+					limit = {
+						any_scope_character = {
+							has_ideology = ideology:ideology_positivist
+							OR = {
+								is_interest_group_leader = yes
+								prominence >= define:NCharacters|PROMINENCE_IMPORTANT_THRESHOLD
+							}
+						}
+					}
+					add_modifier = {
+						name = modifier_positivist_leaders_reward
+						days = normal_modifier_time
+						multiplier = 1
+					}
+				}
+			}
+			else = {
+				every_interest_group = {
+					limit = {
+						any_scope_character = {
+							has_ideology = ideology:ideology_positivist
+							OR = {
+								is_interest_group_leader = yes
+								prominence >= define:NCharacters|PROMINENCE_IMPORTANT_THRESHOLD
+							}
+						}
+					}
+					add_modifier = {
+						name = modifier_positivist_leaders_reward
+						days = normal_modifier_time
+						multiplier = 0.5
+					}
+				}
+			}
+		}
+		else = {
+			every_interest_group = {
+				limit = {
+					any_scope_character = {
+						has_ideology = ideology:ideology_positivist
+						OR = {
+							is_interest_group_leader = yes
+							prominence >= define:NCharacters|PROMINENCE_IMPORTANT_THRESHOLD
+						}
+					}
+				}
+				add_modifier = {
+					name = modifier_positivist_leaders_reward
+					days = normal_modifier_time
+					multiplier = 1
+				}
+			}
+		}
+		custom_tooltip = {
+			text = positivist_leaders_spawn_tt
+			set_variable = positivist_leaders_reward_var
+		}
+	}
+
+	after = {
+		je_positivist_movement_cleanup = yes
+	}
+}
+
+positivism.4 = {
+	type = country_event
+	placement = root
+
+	duration = 3
+
+	dlc = dlc008
+
+	title = positivism.4.t
+	desc = positivism.4.d
+	flavor = positivism.4.f
+
+	event_image = {
+		video = "unspecific_factory_closed"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+
+	cooldown = { days = normal_modifier_time }
+
+	trigger = {
+		#Triggered by JE
+	}
+
+	immediate = {
+		capital = {
+			save_scope_as = capital_scope
+		}
+	}
+
+	option = {
+		name = positivism.4.a
+		default_option = yes
+		custom_tooltip = {
+			text = remove_positivism_vars_tt
+			remove_variable = positivist_leaders_je_var
+			remove_variable = positivist_leaders_less_je_var
+			every_interest_group = {
+				limit = {
+					has_variable = positivist_leaders_increase_var
+				}
+				remove_variable = positivist_leaders_increase_var
+			}
+			every_interest_group = {
+				limit = {
+					has_variable = positivist_leaders_large_increase_var
+				}
+				remove_variable = positivist_leaders_large_increase_var
+			}
+		}
+		if = {
+			limit = {
+				has_variable = positivism_progress_var
+			}
+			if = {
+				limit = {
+					var:positivism_progress_var >= 35
+				}
+				every_interest_group = {
+					limit = {
+						any_scope_character = {
+							has_ideology = ideology:ideology_positivist
+							OR = {
+								is_interest_group_leader = yes
+								prominence >= define:NCharacters|PROMINENCE_IMPORTANT_THRESHOLD
+							}
+						}
+					}
+					add_modifier = {
+						name = modifier_positivism_fading
+						days = normal_modifier_time
+					}
+				}
+			}
+			else_if = {
+				limit = {
+					var:positivism_progress_var >= 15
+				}
+				every_interest_group = {
+					limit = {
+						any_scope_character = {
+							has_ideology = ideology:ideology_positivist
+							OR = {
+								is_interest_group_leader = yes
+								prominence >= define:NCharacters|PROMINENCE_IMPORTANT_THRESHOLD
+							}
+						}
+					}
+					add_modifier = {
+						name = modifier_positivism_fading
+						days = normal_modifier_time
+						multiplier = 1.5
+					}
+				}
+			}
+			else = {
+				every_interest_group = {
+					limit = {
+						any_scope_character = {
+							has_ideology = ideology:ideology_positivist
+							OR = {
+								is_interest_group_leader = yes
+								prominence >= define:NCharacters|PROMINENCE_IMPORTANT_THRESHOLD
+							}
+						}
+					}
+					add_modifier = {
+						name = modifier_positivism_fading
+						days = normal_modifier_time
+						multiplier = 2
+					}
+				}
+			}
+		}
+		else = { # Fallback
+			every_interest_group = {
+				limit = {
+					any_scope_character = {
+						has_ideology = ideology:ideology_positivist
+						OR = {
+							is_interest_group_leader = yes
+							prominence >= define:NCharacters|PROMINENCE_IMPORTANT_THRESHOLD
+						}
+					}
+				}
+				add_modifier = {
+					name = modifier_positivism_fading
+					days = normal_modifier_time
+				}
+			}
+		}
+	}
+
+	option = {
+		name = positivism.4.b
+
+		if = {
+			limit = {
+				has_variable = positivism_progress_var
+			}
+			if = {
+				limit = {
+					var:positivism_progress_var >= 35
+				}
+				every_interest_group = {
+					limit = {
+						any_scope_character = {
+							has_ideology = ideology:ideology_positivist
+							OR = {
+								is_interest_group_leader = yes
+								prominence >= define:NCharacters|PROMINENCE_IMPORTANT_THRESHOLD
+							}
+						}
+					}
+					add_modifier = {
+						name = modifier_positivism_fading
+						days = normal_modifier_time
+						multiplier = 0.5
+					}
+				}
+			}
+			else_if = {
+				limit = {
+					var:positivism_progress_var >= 15
+				}
+				every_interest_group = {
+					limit = {
+						any_scope_character = {
+							has_ideology = ideology:ideology_positivist
+							OR = {
+								is_interest_group_leader = yes
+								prominence >= define:NCharacters|PROMINENCE_IMPORTANT_THRESHOLD
+							}
+						}
+					}
+					add_modifier = {
+						name = modifier_positivism_fading
+						days = normal_modifier_time
+					}
+				}
+			}
+			else = {
+				every_interest_group = {
+					limit = {
+						any_scope_character = {
+							has_ideology = ideology:ideology_positivist
+							OR = {
+								is_interest_group_leader = yes
+								prominence >= define:NCharacters|PROMINENCE_IMPORTANT_THRESHOLD
+							}
+						}
+					}
+					add_modifier = {
+						name = modifier_positivism_fading
+						days = normal_modifier_time
+						multiplier = 0.75
+					}
+				}
+			}
+		}
+		else = {
+			every_interest_group = {
+				limit = {
+					any_scope_character = {
+						has_ideology = ideology:ideology_positivist
+						OR = {
+							is_interest_group_leader = yes
+							prominence >= define:NCharacters|PROMINENCE_IMPORTANT_THRESHOLD
+						}
+					}
+				}
+				add_modifier = {
+					name = modifier_positivism_fading
+					days = normal_modifier_time
+				}
+			}
+		}
+	}
+}
+
+namespace = positivism_pulse
+
+positivism_pulse.1 = {
+	type = country_event
+	placement = root
+
+	duration = 3
+
+	dlc = dlc008
+
+	title = positivism_pulse.1.t
+	desc = positivism_pulse.1.d
+	flavor = positivism_pulse.1.f
+
+	event_image = {
+		video = "europenorthamerica_capitalists_meeting"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+
+	cooldown = { days = long_modifier_time }
+
+	trigger = {
+		# triggered by journal entry - je_positivist_movement [on_monthly_pulse]
+
+	}
+
+	immediate = {
+		root = {
+			save_scope_as = home_country_scope
+		}
+	}
+
+	option = {
+		name = positivism_pulse.1.a
+		default_option = yes
+		custom_tooltip = {
+			text = positivist_leaders_spawn_increase_tt
+			set_variable = {
+				name = positivist_leaders_je_var
+				days = long_modifier_time
+			}
+		}
+		custom_tooltip = {
+			text = positivists_advance_10
+			je:je_positivist_movement ?= {
+				add_progress = { value = 10 name = positivist_progress_bar }
+			}
+		}
+	}
+
+	option = {
+		name = positivism_pulse.1.b
+		custom_tooltip = {
+			text = positivist_leaders_spawn_increase_small_tt
+			set_variable = {
+				name = positivist_leaders_less_je_var
+				days = long_modifier_time
+			}
+		}
+		custom_tooltip = {
+			text = positivists_retreat_10
+			je:je_positivist_movement ?= {
+				add_progress = { value = -10 name = positivist_progress_bar }
+			}
+		}
+	}
+}
+
+positivism_pulse.2 = {
+	type = country_event
+	placement = root
+
+	duration = 3
+
+	dlc = dlc008
+
+	title = positivism_pulse.2.t
+	desc = positivism_pulse.2.d
+	flavor = positivism_pulse.2.f
+
+	event_image = {
+		video = "europenorthamerica_before_the_battle"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+
+	cooldown = { days = long_modifier_time }
+
+	trigger = {
+		# triggered by journal entry - je_positivist_movement [on_monthly_pulse]
+		ig:ig_armed_forces ?= {
+			ig_counts_as_marginal = no
+		}
+	}
+
+	immediate = {
+		ig:ig_armed_forces ?= {
+			save_scope_as = armed_forces_ig
+			leader = {
+				save_scope_as = armed_forces_leader
+				set_temporary_event_immortality = { DURATION = 3 }
+			}
+		}
+	}
+
+	option = {
+		name = positivism_pulse.2.a
+		default_option = yes
+		custom_tooltip = {
+			text = positivists_advance_5
+			je:je_positivist_movement ?= {
+				add_progress = { value = 5 name = positivist_progress_bar }
+			}
+		}
+		add_modifier = {
+			name = modifier_positivism_mil_reformism
+			days = normal_modifier_time
+		}
+	}
+
+	option = {
+		name = positivism_pulse.2.b
+		custom_tooltip = {
+			text = military_academy_positivist_tt
+			set_variable = military_academy_positivists
+		}
+		add_modifier = {
+			name = modifier_positivism_mil_influence
+			days = normal_modifier_time
+		}
+		custom_tooltip = {
+			text = positivists_advance_10
+			je:je_positivist_movement ?= {
+				add_progress = { value = 10 name = positivist_progress_bar }
+			}
+		}
+	}
+
+	option = {
+		name = positivism_pulse.2.c
+		trigger = {
+			scope:armed_forces_leader = {
+				NOR = {
+					has_ideology = ideology:ideology_communist_leader
+					has_ideology = ideology:ideology_vanguardist
+					has_ideology = ideology:ideology_fascist
+					has_ideology = ideology:ideology_ethno_nationalist
+					has_ideology = ideology:ideology_traditionalist
+					has_ideology = ideology:ideology_theocrat
+					has_ideology = ideology:ideology_royalist
+					has_ideology = ideology:ideology_radical
+					has_ideology = ideology:ideology_luddite
+				}
+			}
+		}
+		scope:armed_forces_leader = {
+			set_ideology = ideology:ideology_positivist
+		}
+		add_modifier = {
+			name = modifier_positivism_mil_influence
+			days = normal_modifier_time
+		}
+		custom_tooltip = {
+			text = military_academy_positivist_tt
+			set_variable = military_academy_positivists
+		}
+		custom_tooltip = {
+			text = positivists_advance_20
+			je:je_positivist_movement ?= {
+				add_progress = { value = 20 name = positivist_progress_bar }
+			}
+		}
+	}
+
+	after = {
+		revoke_temporary_event_immortality = { CHARACTER = scope:armed_forces_leader }
+	}
+}
+
+positivism_pulse.3 = {
+	type = country_event
+	placement = root
+
+	duration = 3
+
+	dlc = dlc008
+
+	title = positivism_pulse.3.t
+	desc = positivism_pulse.3.d
+	flavor = positivism_pulse.3.f
+
+	event_image = {
+		video = "europenorthamerica_before_the_battle"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+
+	cooldown = { days = long_modifier_time }
+
+	trigger = {
+		# triggered by journal entry - je_positivist_movement [on_monthly_pulse]
+		has_variable = military_academy_positivists
+		ig:ig_armed_forces ?= {
+			ig_counts_as_marginal = no
+		}
+	}
+
+	immediate = {
+		ig:ig_armed_forces ?= {
+			save_scope_as = armed_forces_ig
+		}
+	}
+
+	option = {
+		name = positivism_pulse.3.a
+		default_option = yes
+		custom_tooltip = {
+			text = armed_forces_positivists_tt
+			scope:armed_forces_ig = {
+				set_variable = positivist_leaders_increase_var
+			}
+		}
+		scope:armed_forces_ig = {
+			add_modifier = {
+				name = modifier_upset_army_positivists
+				days = normal_modifier_time
+			}
+		}
+		custom_tooltip = {
+			text = positivists_retreat_10
+			je:je_positivist_movement ?= {
+				add_progress = { value = -10 name = positivist_progress_bar }
+			}
+		}
+	}
+
+	option = {
+		name = positivism_pulse.3.b
+		custom_tooltip = {
+			text = armed_forces_positivists_large_tt
+			scope:armed_forces_ig = {
+				set_variable = positivist_leaders_large_increase_var
+			}
+		}
+		add_modifier = {
+			name = modifier_positivist_cadet_influence
+			days = normal_modifier_time
+		}
+		custom_tooltip = {
+			text = positivists_advance_20
+			je:je_positivist_movement ?= {
+				add_progress = { value = 20 name = positivist_progress_bar }
+			}
+		}
+	}
+}
+
+positivism_pulse.4 = {
+	type = country_event
+	placement = root
+
+	duration = 3
+
+	dlc = dlc008
+
+	title = positivism_pulse.4.t
+	desc = positivism_pulse.4.d
+	flavor = positivism_pulse.4.f
+
+	event_image = {
+		video = "unspecific_politicians_arguing"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+
+	cooldown = { days = long_modifier_time }
+
+	trigger = {
+		# triggered by journal entry - je_positivist_movement [on_monthly_pulse]
+		any_interest_group = {
+			any_scope_character = {
+				OR = {
+					is_interest_group_leader = yes
+					prominence >= define:NCharacters|PROMINENCE_IMPORTANT_THRESHOLD
+				}
+				has_ideology = ideology:ideology_positivist
+			}
+		}
+	}
+
+	immediate = {
+		random_interest_group = {
+			limit = {
+				any_scope_character = {
+					OR = {
+						is_interest_group_leader = yes
+						prominence >= define:NCharacters|PROMINENCE_IMPORTANT_THRESHOLD
+					}
+					has_ideology = ideology:ideology_positivist
+				}
+			}
+			save_scope_as = positivist_ig
+		}
+	}
+
+	option = {
+		name = positivism_pulse.4.a
+		default_option = yes
+		add_modifier = {
+			name = modifier_practicing_positivists_embraced
+			days = normal_modifier_time
+		}
+	}
+
+	option = {
+		name = positivism_pulse.4.b
+		scope:positivist_ig = {
+			add_modifier = {
+				name = modifier_stifling_positivist_orthodoxy
+				days = normal_modifier_time
+			}
+		}
+		custom_tooltip = {
+			text = positivists_retreat_10
+			je:je_positivist_movement ?= {
+				add_progress = { value = -10 name = positivist_progress_bar }
+			}
+		}
+	}
+}
+
+positivism_pulse.5 = {
+	type = country_event
+	placement = root
+
+	duration = 3
+
+	dlc = dlc008
+
+	title = positivism_pulse.5.t
+	desc = positivism_pulse.5.d
+	flavor = positivism_pulse.5.f
+
+	event_image = {
+		video = "southamerica_christianity"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+
+	cooldown = { days = normal_modifier_time }
+
+	trigger = {
+		# triggered by journal entry - je_positivist_movement [on_monthly_pulse]
+		any_scope_state = {
+			is_incorporated = yes
+			any_scope_building = {
+				is_building_type = building_urban_center
+				level >= 3
+			}
+			NOT = {
+				has_modifier = modifier_positivist_church
+			}
+		}
+	}
+
+	immediate = {
+		random_scope_state = {
+			limit = {
+				is_incorporated = yes
+				any_scope_building = {
+					is_building_type = building_urban_center
+					level >= 3
+				}
+				NOT = {
+					has_modifier = modifier_positivist_church
+				}
+			}
+			save_scope_as = temple_of_humanity_state
+		}
+		capital = {
+			save_scope_as = capital_scope
+		}
+	}
+
+	option = {
+		name = positivism_pulse.5.a
+		default_option = yes
+		ai_chance = {
+			base = 1
+			modifier = {
+				trigger = {
+					ai_wants_radicals = yes
+				}
+				add = 10
+			}
+		}
+		scope:temple_of_humanity_state = {
+			add_modifier = {
+				name = modifier_positivist_church
+				days = long_modifier_time
+			}
+		}
+		custom_tooltip = {
+			text = positivists_advance_10
+			je:je_positivist_movement ?= {
+				add_progress = { value = 10 name = positivist_progress_bar }
+			}
+		}
+	}
+
+	option = {
+		name = positivism_pulse.5.b
+		ai_chance = {
+			base = 1
+			modifier = {
+				trigger = {
+					ai_avoids_radicals = yes
+				}
+				add = 10
+			}
+		}
+		random_interest_group = {
+			limit = {
+				any_scope_character = {
+					OR = {
+						is_interest_group_leader = yes
+						prominence >= define:NCharacters|PROMINENCE_IMPORTANT_THRESHOLD
+					}
+					has_ideology = ideology:ideology_positivist
+				}
+			}
+			add_modifier = {
+				name = modifier_stopped_positivists
+				days = short_modifier_time
+			}
+		}
+		custom_tooltip = {
+			text = positivists_retreat_10
+			je:je_positivist_movement ?= {
+				add_progress = { value = -10 name = positivist_progress_bar }
+			}
+		}
+	}
+}

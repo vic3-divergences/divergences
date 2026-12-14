@@ -1,0 +1,538 @@
+﻿journal_entry_update_paris_commune_variables = {
+	set_variable = { name = commune_paris_progress value = "scripted_bar_progress(je_paris_commune_progress_bar)" }
+	set_variable = {
+		name = commune_versailles_progress
+		value = { value = 100 subtract = var:commune_paris_progress }
+	}
+}
+
+journal_entry_update_reform_or_revolution_variables = {
+	set_variable = { name = reform_or_revolution_revolution_var value = "scripted_bar_progress(reform_or_revolution_progress_bar)" }
+	set_variable = {
+		name = reform_or_revolution_reform_var
+		value = { value = 500 subtract = var:reform_or_revolution_revolution_var }
+	}
+	journal_entry_update_reform_or_revolution_noninit_variables = yes
+}
+
+journal_entry_update_reform_or_revolution_noninit_variables = {
+	set_variable = {
+		name = total_incorporated_population_of_involved_countries_var
+		value = total_incorporated_population_of_involved_countries
+	}
+	set_variable = {
+		name = num_involved_countries_var
+		value = num_involved_countries
+	}
+	every_scope_je_involved = {
+		set_variable = {
+			name = reform_or_revolution_contribution_cache
+			value = this.reform_or_revolution_map_country_contribution_value
+		}
+	}
+	ordered_scope_je_involved = {
+		limit = {
+			country_rank >= rank_value:major_power
+			any_active_party = {
+				party_counts_as_socialist_party = yes
+				party_has_members = yes
+			}
+		}
+		order_by = this.involved_country_percentage_of_total_involved_population_modified
+		position = 0
+		check_range_bounds = no
+		set_global_variable = { name = paramount_socialist_party_country_var value = this }
+		random_active_party = {
+			limit = {
+				party_counts_as_socialist_party = yes
+				party_has_members = yes
+			}
+			set_global_variable = { name = paramount_socialist_party_var value = this }
+		}
+	}
+	set_variable = {
+		name = average_socialism_coefficient
+		value = {
+			every_scope_je_involved = {
+				add = this.socialism_coefficient
+			}
+			divide = num_involved_countries
+		}
+	}
+	set_variable = {
+		name = reform_or_revolution_socialist_parties_in_government_var
+		value = {
+			value = 0
+			every_scope_je_involved = {
+				limit = {
+					NOT = { has_factory_councils_law_or_amendment = yes }
+					any_interest_group = {
+						is_in_government = yes
+						party ?= {
+							is_party_type = socialist_party
+						}
+					}
+				}
+				add = {
+					value = -10
+					multiply = involved_country_percentage_of_total_involved_population_modified
+				}
+			}
+		}
+	}
+	set_variable = {
+		name = reform_or_revolution_insurrectionary_movements_var
+		value = {
+			value = 0
+			every_scope_je_involved = {
+				limit = {
+					any_political_movement = {
+						OR = {
+							is_political_movement_type = movement_socialist
+							is_political_movement_type = movement_labor
+						}
+						is_insurrectionary = yes
+						this.political_movement_support >= 0.05
+					}
+				}
+				add = {
+					value = 10
+					multiply = involved_country_percentage_of_total_involved_population_modified
+				}
+			}
+		}
+	}
+	set_variable = {
+		name = reform_or_revolution_activism_movements_var
+		value = {
+			value = 0
+			every_scope_je_involved = {
+				limit = {
+					NOT = {
+						has_law_or_variant = law_type:law_council_republic
+					}
+					any_political_movement = {
+						OR = {
+							is_political_movement_type = movement_socialist
+							is_political_movement_type = movement_labor
+						}
+						this.political_movement_support >= 0.05
+					}
+				}
+				add = {
+					value = 0
+					every_political_movement = {
+						limit = {
+							OR = {
+								is_political_movement_type = movement_socialist
+								is_political_movement_type = movement_labor
+							}
+							this.political_movement_support >= 0.05
+						}
+						add = {
+							value = -0.25
+							add = this.political_movement_radicalism
+							multiply = 10
+						}
+					}
+					multiply = involved_country_percentage_of_total_involved_population_modified
+				}
+			}
+		}
+	}
+	set_variable = {
+		name = reform_or_revolution_factory_councils_var
+		value = {
+			value = percent_of_population_under_factory_councils
+			multiply = 10
+		}
+	}
+	set_variable = {
+		name = reform_or_revolution_workplace_safety_var
+		value = journal_entry_workplace_safety_institution_coverage
+	}
+	set_variable = {
+		name = reform_or_revolution_social_security_var
+		value = journal_entry_social_security_institution_coverage
+	}
+	set_variable = {
+		name = reform_or_revolution_health_var
+		value = journal_entry_public_health_institution_coverage
+	}
+	set_variable = {
+		name = reform_or_revolution_trade_unions_pro_var
+		value = {
+			value = 0
+			every_scope_je_involved = {
+				limit = {
+					ig:ig_trade_unions ?= {
+						law_stance = {
+							law = law_type:law_factory_councils
+							value > neutral
+						}
+					}
+				}
+				add = {
+					value = ig:ig_trade_unions.ig_clout
+					multiply = 10
+					multiply = involved_country_percentage_of_total_involved_population_modified
+				}
+			}
+		}
+	}
+	set_variable = {
+		name = reform_or_revolution_trade_unions_anti_var
+		value = {
+			value = 0
+			every_scope_je_involved = {
+				limit = {
+					ig:ig_trade_unions ?= {
+						law_stance = {
+							law = law_type:law_factory_councils
+							value < neutral
+						}
+					}
+				}
+				add = {
+					value = ig:ig_trade_unions.ig_clout
+					multiply = 10
+					multiply = involved_country_percentage_of_total_involved_population_modified
+				}
+			}
+		}
+	}
+	set_variable = {
+		name = reform_or_revolution_council_republic_confrontation_var
+		value = {
+			value = 0
+			every_scope_je_involved = {
+				limit = {
+					has_law_or_variant = law_type:law_council_republic
+					has_journal_entry = je_state_and_revolution
+				}
+				add = {
+					value = state_and_revolution_average_confrontation # 0-100
+					multiply = {
+						value = 0.1
+						multiply = involved_country_percentage_of_total_involved_population_modified
+					}
+				}
+			}
+		}
+	}
+	set_variable = {
+		name = reform_or_revolution_bonus_var
+		value = {
+			value = 0
+			every_scope_je_involved = {
+				limit = {
+					this.modifier:country_reform_or_revolution_revolution_bonus_add != 0
+				}
+				add = {
+					value = this.modifier:country_reform_or_revolution_revolution_bonus_add
+					multiply = involved_country_percentage_of_total_involved_population_modified
+				}
+			}
+			every_scope_je_involved = {
+				limit = {
+					this.modifier:country_reform_or_revolution_reform_bonus_add != 0
+				}
+				subtract = {
+					value = this.modifier:country_reform_or_revolution_reform_bonus_add
+					multiply = involved_country_percentage_of_total_involved_population_modified
+				}
+			}
+		}
+	}
+	if = {
+		limit = {
+			any_scope_je_involved = {
+				any_enemy_in_war = {
+					is_involved_in_journal_entry = je_reform_or_revolution
+				}
+				percent >= reform_or_revolution_war_threshold
+			}
+		}
+		set_global_variable = { name = reform_or_revolution_war_ongoing days = 30 }
+	}
+	else = {
+		remove_global_variable = reform_or_revolution_war_ongoing
+	}
+}
+
+on_revolution_start_revolutionary_republic_effect = {
+	scope:target ?= {
+		activate_law = law_type:law_parliamentary_republic
+	}
+}
+
+fold_movement_into_anti_communist_movement_effect = {
+	if = {
+		limit = {
+			owner ?= {
+				has_council_republic_law = yes
+				NOT = {
+					any_political_movement = {
+						is_political_movement_type = movement_anti_communist
+					}
+				}
+			}
+		}
+		owner ?= {
+			create_political_movement = { type = movement_anti_communist }
+		}
+	}
+}
+
+on_revolution_start_first_proletarian_revolution_effect = {
+	add_to_global_variable_map = { name = first_proletarian_revolution key = scope:target.capital.state_region value = year }
+	every_country = {
+		limit = {
+			OR = {
+				has_technology_researched = socialism
+				can_research = socialism
+			}
+		}
+		trigger_event = { id = factory_councils.2 months = 3 }
+	}
+}
+
+assign_random_revolutionary_ideology = {
+	random_list = {
+		10 = {
+			set_ideology = ideology:ideology_communist_leader
+		}
+		1 = {
+			modifier = {
+				if = {
+					limit = {
+						owner = {
+							has_law_or_variant = law_type:law_anarchy
+						}
+					}
+					add = 19
+				}
+			}
+			set_ideology = ideology:ideology_anarchist
+		}
+		10 = {
+			trigger = {
+				owner = {
+					has_technology_researched = political_agitation
+				}
+			}
+			set_ideology = ideology:ideology_communist_leader
+		}
+		10 = {
+			# Keep default ideology
+		}
+	}
+}
+interest_group_transform_into_nomenklatura = {
+	if = {
+		limit = {
+			has_ideology = ideology:ideology_liberal
+		}
+		remove_ideology = ideology_liberal
+	}
+	if = {
+		limit = {
+			has_ideology = ideology:ideology_liberal_modern
+		}
+		remove_ideology = ideology_liberal_modern
+	}
+	if = {
+		limit = {
+			has_ideology = ideology:ideology_universalist
+		}
+		remove_ideology = ideology_universalist
+	}
+	if = {
+		limit = {
+			has_ideology = ideology:ideology_universalist_modern
+		}
+		remove_ideology = ideology_universalist_modern
+	}
+	if = {
+		limit = {
+			has_ideology = ideology:ideology_anti_clerical
+		}
+		remove_ideology = ideology_anti_clerical
+	}
+	if = {
+		limit = {
+			has_ideology = ideology:ideology_republican
+		}
+		remove_ideology = ideology_republican
+	}
+	if = {
+		limit = {
+			has_ideology = ideology:ideology_constitutionalist
+		}
+		remove_ideology = ideology_constitutionalist
+	}
+	if = {
+		limit = {
+			has_ideology = ideology:ideology_spiritual
+		}
+		remove_ideology = ideology_spiritual
+	}
+	if = {
+		limit = {
+			has_ideology = ideology:ideology_autocratic
+		}
+		remove_ideology = ideology_autocratic
+	}
+	if = {
+		limit = {
+			has_ideology = ideology:ideology_rangaku
+		}
+		remove_ideology = ideology_rangaku
+	}
+	if = {
+		limit = {
+			has_ideology = ideology:ideology_ilustrado
+		}
+		remove_ideology = ideology_ilustrado
+	}
+	set_interest_group_name = ig_nomenklatura
+	add_ideology = ideology_managerial
+	add_ideology = ideology_materialist
+	add_ideology = ideology_defensist
+	owner = {
+		set_variable = ig_nomenklatura_active
+	}
+}
+cultural_renaissance_ai_approach_roll = {
+	if = {
+		limit = { is_player = no }
+		random_list = {
+			40 = {
+				trigger = {
+					NOT = { country_has_primary_culture = cu:$CULTURE$ }
+				}
+				modifier = {
+					if = {
+						limit = { has_strategy = ai_strategy_reactionary_agenda }
+						add = 30
+					}
+					if = {
+						limit = { has_strategy = ai_strategy_conservative_agenda }
+						add = 15
+					}
+					if = {
+						limit = { has_strategy = ai_strategy_nationalist_agenda }
+						add = 15
+					}
+					if = {
+						limit = { has_strategy = ai_strategy_consolidation_agenda }
+						add = 10
+					}
+					if = {
+						limit = {
+							any_primary_culture = {
+								has_discrimination_trait = heritage_east_slavic
+							}
+						}
+						add = 20
+					}
+				}
+				set_variable = { name = ai_$NAME$_renaissance_repress }
+			}
+			40 = {
+				modifier = {
+					if = {
+						limit = { has_strategy = ai_strategy_conservative_agenda }
+						add = 15
+					}
+					if = {
+						limit = { has_strategy = ai_strategy_progressive_agenda }
+						add = 20
+					}
+					if = {
+						limit = { has_strategy = ai_strategy_great_reforms }
+						add = 15
+					}
+				}
+				set_variable = { name = ai_$NAME$_renaissance_moderate }
+			}
+			20 = {
+				modifier = {
+					if = {
+						limit = { has_strategy = ai_strategy_progressive_agenda }
+						add = 10
+					}
+					if = {
+						limit = { has_strategy = ai_strategy_egalitarian_agenda }
+						add = 30
+					}
+					if = {
+						limit = { has_strategy = ai_strategy_confrontation_agenda }
+						add = 10
+					}
+					if = {
+						limit = { country_has_primary_culture = cu:$CULTURE$ }
+						add = 200
+					}
+				}
+				set_variable = { name = ai_$NAME$_renaissance_accelerate }
+			}
+		}
+	}
+}
+
+calculate_global_democracy_index_effect = {
+	set_global_variable = { name = liberalism_scale_weighted_total_var value = 0 }
+	set_global_variable = { name = liberalism_scale_total_prestige_var value = 0 }
+	every_country = {
+		limit = {
+			is_country_type = recognized
+		}
+		change_global_variable = { name = liberalism_scale_weighted_total_var add = liberalism_scale_country_value }
+		change_global_variable = { name = liberalism_scale_total_prestige_var add = prestige }
+	}
+	if = {
+		limit = {
+			global_var:liberalism_scale_total_prestige_var > 0
+		}
+		set_global_variable = { name = global_democracy_index value = global_var:liberalism_scale_weighted_total_var }
+		change_global_variable = { name = global_democracy_index divide = global_var:liberalism_scale_total_prestige_var }
+	}
+	else = {
+		set_global_variable = { name = global_democracy_index value = 0 }
+	}
+	remove_global_variable = liberalism_scale_weighted_total_var
+	remove_global_variable = liberalism_scale_total_prestige_var
+}
+nihilist_leaders_successor_effect = { # for dissolving nihilism
+	if = {
+		limit = {
+			nihilist_successor_socialist = yes
+		}
+		every_scope_character = {
+			limit = {
+				has_ideology = ideology:ideology_nihilist
+			}
+			set_ideology = ideology:ideology_communist_leader
+		}
+	}
+	else_if = {
+		limit = {
+			nihilist_successor_anarchist = yes
+		}
+		every_scope_character = {
+			limit = {
+				has_ideology = ideology:ideology_nihilist
+			}
+			set_ideology = ideology:ideology_anarchist
+		}
+	}
+	else = {
+		every_scope_character = {
+			limit = {
+				has_ideology = ideology:ideology_nihilist
+			}
+			set_ideology = ideology:ideology_radical
+		}
+	}
+}

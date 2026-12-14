@@ -1,0 +1,490 @@
+﻿# the weight of being picked when a new battle occurs on a Front
+# root = commander
+# is_advancing_side = whether this side is the one advancing or not (defending = no)
+front_commander_pick_weight = {
+	if = {
+		value = root.command_limit_num_units
+	}
+
+	if = {
+		limit = { scope:is_advancing_side = no }
+		if = {
+			limit = { has_commander_order = defend }
+			add = 25
+		}
+		if = {
+			limit = { has_trait = stalwart_defender }
+			add = 5
+		}
+		if = {
+			limit = { has_trait = trench_rat }
+			add = 10
+		}
+		if = {
+			limit = { has_trait = defense_in_depth_specialist }
+			add = 15
+		}
+		if = {
+			limit = { has_trait = basic_defensive_strategist }
+			add = 5
+		}
+		if = {
+			limit = { has_trait = experienced_defensive_strategist }
+			add = 10
+		}
+		if = {
+			limit = { has_trait = expert_defensive_strategist }
+			add = 15
+		}
+		if = {
+			limit = { has_commander_order = defend }
+			add = 25
+		}
+	}
+	else = {
+		if = {
+			limit = { has_trait = basic_offensive_planner }
+			add = 5
+		}
+		if = {
+			limit = { has_trait = experienced_offensive_planner }
+			add = 10
+		}
+		if = {
+			limit = { has_trait = expert_offensive_planner }
+			add = 15
+		}
+	}
+
+	# Commanders shouldn't be picked for multiple battles
+	if = {
+		limit = {
+			is_in_battle = yes
+		}
+		multiply = 0
+	}
+}
+
+
+# root = state
+# front = the front we're evaluating basecamp states for
+# own_commander = the commander leading this side in battle
+# is_strategic_objective = indicates whether the root state is the Front's Strategic Objective
+# is_adjacent_to_strategic_objective = indicates whether the root state is adjacent to the Front's Strategic Objective
+# distance_to_strategic_objective = *squared* distance to this front active Strategic Objective, if any (use `exists` to check). Always > 0.0 when it exists.
+# distance_to_closest_war_goal = *squared* distance to this front closest War Goal, if any (use `exists` to check). Always > 0.0 when it exists.
+# if the console variable `debug_front_battle_weight` is enabled, data will be logged to std::cout.
+# No randomness allowed
+
+front_battle_state_weight = {
+    value = 100000
+    if = {
+        limit = {
+            scope:is_strategic_objective = yes
+        }
+        add = 1000
+    }
+	else_if = {
+		limit = {
+			scope:is_adjacent_to_strategic_objective = yes
+		}
+        add = 100
+	}
+	else_if = {
+		limit = {
+			exists = scope:distance_to_strategic_objective
+		}
+		divide = scope:distance_to_strategic_objective
+	}
+	else_if = {
+		limit = {
+			exists = scope:distance_to_closest_war_goal
+		}
+		divide = scope:distance_to_closest_war_goal
+	}
+
+	# if = { # Strategic objective for the Carlist Royal Expedition
+	# 	limit = {
+	# 		exists = scope:own_commander
+	# 		scope:own_commander.owner = {
+	# 			c:SPC ?= this
+	# 			is_ai = yes
+	# 			is_involved_in_journal_entry = je_the_first_carlist_war
+	# 			has_modifier = the_last_stand
+
+	# 		}
+	# 	}
+	# 	add = 100000
+	# }
+
+    else = {
+        subtract = 100
+    }
+}
+
+# root = province
+# front = the front this battle will happen on
+# own_commander = the commander leading this side in battle
+# enemy_commander = the commander defending in this battle (if any)
+# is_strategic_objective = indicates whether the root province lies in the Front Strategic Objective
+# is_adjacent_to_strategic_objective = indicates whether the root province is adjacent to the Front's Strategic Objective
+# distance_to_strategic_objective = *squared* distance to this front active Strategic Objective, if any (use `exists` to check). Always > 0.0 when it exists.
+# distance_to_closest_war_goal = *squared* distance to this front closest War Goal, if any (use `exists` to check). Always > 0.0 when it exists.
+# if the console variable `debug_front_battle_weight` is enabled, data will be logged to std::cout.
+# No randomness allowed
+
+front_battle_province_weight = {
+    value = 100000
+
+	if = {
+		limit = {
+			exists = scope:distance_to_strategic_objective
+		}
+		divide = scope:distance_to_strategic_objective
+	}
+
+	else_if = {
+		limit = {
+			exists = scope:distance_to_closest_war_goal
+		}
+		divide = scope:distance_to_closest_war_goal
+	}
+}
+
+province_terrain_infrastructure_force_limit = {
+	value = 5
+	add = {
+		value = scope:province.state.infrastructure
+		divide = 2
+	}
+	multiply = scope:province.combat_width
+}
+
+# the battalion size for each side in a land battle
+# root = a country on the side being evaluated (this general's country, or this theater side owner if none)
+# enemy_country = a country on the opposing side (the other general's country, or that theater side owner if none)
+# front = the front to calculate troop weight for
+# own_commander = the commander leading this side in battle (if any; could be garrison)
+# enemy_commander = the commander leading this side in battle (if any; could be garrison)
+# is_advancing_side = whether this side is the one advancing or not (defending = no)
+# is_naval_invasion = if the battle is related to a naval invasion
+# province = the province where the battle is happening
+land_battle_size = {
+    # Start with a baseline number of battalions equal to the amount of allied troops on the front
+	value = {
+		value = "scope:front.num_total_battalions(root)"
+		desc = "BATTLE_SIZE_BASE_TOTAL_BATTALIONS_ON_FRONT"
+	}
+
+	# If it's a land or naval invasion defender can bring additional troops
+	if = {
+		limit = {
+			exists = scope:front.invasion
+			scope:is_advancing_side = no
+		}
+		add = {
+			value = "scope:province.land_controller_hq.num_garrison_units"
+			desc = "BATTLE_SIZE_INVASION_GARRISONED_BATTALIONS"
+		}
+	}
+
+	save_temporary_value_as = num_units_on_front_and_hq
+
+	# For regular land battles, subtract a random number of battalions depending on how many battalions are on the front compared to how long it is
+	if = {
+        limit = {
+			exists = scope:front
+        }
+
+        subtract = {
+			fixed_range = {
+				min = 0
+				max = {
+					add = "scope:front.num_total_battalions(root)"
+					subtract = {
+						add = "scope:front.num_total_battalions(root)"
+						divide = "scope:front.front_length"
+					}
+					divide = 2
+				}
+			}
+			floor = yes
+			desc = "BATTLE_SIZE_CONCENTRATION_ACROSS_LENGTH_OF_FRONT"
+		}
+    }
+
+	save_temporary_value_as = pre_combat_width_cap
+
+	# Cap to infrastructure-based combat width
+	if = {
+		limit = {
+			scope:pre_combat_width_cap > province_terrain_infrastructure_force_limit
+		}
+		max = {
+			value = province_terrain_infrastructure_force_limit
+			ceiling = yes
+			desc = "BATTLE_SIZE_TERRAIN_INFRASTRUCTRE"
+		}
+	}
+
+	save_temporary_value_as = pre_numeric_advantage
+
+    # In a regular land battle, if we have a general and outnumber the enemy we may be able to bring additional troops
+	if = {
+        limit = {
+			scope:is_naval_invasion = no
+            exists = scope:own_commander
+            exists = scope:front
+			"scope:front.num_total_battalions(root)" > "scope:front.num_total_battalions(scope:enemy_country)"
+			"scope:front.num_total_battalions(scope:enemy_country)" > 0
+		}
+		value = {
+			add = scope:pre_numeric_advantage
+			multiply = {
+				fixed_range = {
+					min = 1
+					max = {
+						add = "scope:front.num_total_battalions(root)"
+						divide = "scope:front.num_total_battalions(scope:enemy_country)"
+						subtract = 1
+						multiply = 1.5
+						add = 1
+						max = 3
+					}
+				}
+			}
+			ceiling = yes
+			desc = "BATTLE_SIZE_NUMERIC_ADVANTAGE"
+		}
+    }
+
+	save_temporary_value_as = pre_max_amount_cap
+
+	# Multiply by any total combat width modifiers
+	multiply = {
+		value = {
+			add = 1
+			add = modifier:battle_total_combat_width_mult
+		}
+		desc = "battle_total_combat_width_mult"
+	}
+
+    # Cap to *actually available* troops
+	if = {
+		limit = {
+			scope:is_advancing_side = yes
+			scope:pre_max_amount_cap > {
+				add = "scope:front.num_total_battalions(root)"
+				subtract = "scope:front.num_defending_battalions(root)"
+			}
+		}
+		max = {
+			add = "scope:front.num_total_battalions(root)"
+			subtract = "scope:front.num_defending_battalions(root)"
+			desc = "BATTLE_SIZE_MAX_AMOUNT_REACHED"
+		}
+	}
+	else_if = {
+		limit = {
+			scope:is_advancing_side = no
+			scope:pre_max_amount_cap > scope:num_units_on_front_and_hq
+		}
+		max = {
+			add = scope:num_units_on_front_and_hq
+			desc = "BATTLE_SIZE_MAX_AMOUNT_REACHED"
+		}
+	}
+
+	save_temporary_value_as = pre_min_amount_cap
+
+	# If we're advancing, ensure at least 1 Battalion is doing so
+    if = {
+        limit = {
+            scope:is_advancing_side = yes
+			scope:pre_min_amount_cap < 1
+        }
+        min = {
+			value = 1
+			desc = "BATTLE_SIZE_MIN_AMOUNT_REACHED"
+		}
+    }
+}
+
+# Defines weights for selecting Combat Units when a land battle is created.
+# Units with weight <= 0 are never selected.
+# root = combat unit
+# own_commander = the commander leading this side in battle (if any; could be garrison)
+# province = land province this battle takes place in
+# is_advancing_side = boolean indicating whether this is the advancing side of the battle
+land_battle_unit_selection_weight = {
+	if = {
+        limit = {
+            OR = {
+                manpower < define:NMilitary|MIN_USABLE_MANPOWER
+                morale < 0.20
+            }
+        }
+        value = -1
+	}
+	else = {
+        value = manpower
+        multiply = morale
+
+        # Generals have a stronger tendency to bring their own Battalions than borrowed ones
+        if = {
+            limit = {
+                exists = scope:own_commander
+                unit_formation_has_commander = scope:own_commander
+            }
+            multiply = 2
+        }
+
+        if = {
+            limit = {
+                exists = scope:own_commander
+            }
+            multiply = mobilization
+        }
+
+        if = {
+            limit = {
+                scope:is_advancing_side = yes
+            }
+            multiply = offense
+        }
+
+        else_if = {
+            limit = {
+                scope:is_advancing_side = no
+            }
+            multiply = defense
+        }
+	}
+}
+
+# the number of ships for each side in a naval battle
+# root = country
+# province = the naval province where the battle is happening
+# enemy_country = the other country
+# own_commander = the commander leading this side in battle (if any; could be garrison)
+# military_formation = the military formation in this side of the battle
+# enemy_commander = the commander leading the enemy side in battle (if any; could be garrison)
+# enemy_military_formation = the military formation on the enemy side of the battle
+naval_battle_size = {
+	value = 0
+    # Start with a baseline number of available flotillas not engaged in battle
+	if = {
+		limit = {
+			exists = scope:military_formation
+			scope:military_formation = { is_fleet = yes }
+		}
+		value = {
+			add = scope:military_formation.num_ships_not_in_battle
+			desc = "NAVAL_BATTLE_SIZE_ADMIRAL_SHARE"
+		}
+	}
+	else_if = {
+		limit = {
+			exists = scope:military_formation
+		}
+		value = {
+			add = scope:military_formation.num_assigned_supply_ships
+			desc = "NAVAL_BATTLE_SIZE_ADMIRAL_SHARE"
+		}
+	}
+	else = { # This can only happen if we are supply ships being raided
+		value = {
+			add = scope:enemy_military_formation.num_ships
+			desc = "NAVAL_BATTLE_SIZE_ADMIRAL_SHARE"
+		}
+	}
+
+	save_temporary_value_as = pre_max_amount_cap
+
+	# Cap to the command limit of how many flotillas the admiral can command
+	if = {
+		limit = {
+			exists = scope:own_commander
+			scope:pre_max_amount_cap > {
+				value = 0
+				scope:own_commander = {
+					add = this.command_limit_num_units
+				}
+				multiply = 0.5
+			}
+		}
+		max = {
+			add = {
+				scope:own_commander = {
+					add = this.command_limit_num_units
+				}
+			}
+			multiply = 0.5
+			desc = "[concept_command_limit]"
+		}
+		min = define:NMilitary|MILITARY_FORMATION_COMMAND_LIMIT_NO_COMMANDER
+	}
+	else_if = {
+		limit = {
+			NOT = { exists = scope:own_commander }
+		}
+		max = define:NMilitary|MILITARY_FORMATION_COMMAND_LIMIT_NO_COMMANDER
+	}
+
+	save_temporary_value_as = post_command_limit_base_amount_cap
+
+	# Modify our number by our detection vs enemy visibility
+	if = {
+		limit = {
+			exists = scope:military_formation
+			exists = scope:enemy_military_formation
+			scope:military_formation = { is_fleet = yes }
+			scope:enemy_military_formation = { is_fleet = yes }
+		}
+		value = scope:post_command_limit_base_amount_cap
+		add = {
+			add = {
+				scope:military_formation = {
+					add = this.detection
+				}
+				divide = {
+					value = scope:military_formation.num_ships_not_in_battle
+					min = 1
+				}
+			}
+			multiply = {
+				scope:enemy_military_formation = {
+					add = this.visibility
+				}
+				divide = {
+					value = scope:enemy_military_formation.num_ships_not_in_battle
+					min = 1
+				}
+			}
+			divide = {
+				add = scope:military_formation.num_ships_not_in_battle
+				add = scope:enemy_military_formation.num_ships_not_in_battle
+				min = 1
+			}
+		}
+	}
+	else_if = {
+		limit = {
+			exists = scope:military_formation
+			exists = scope:enemy_military_formation
+		}
+		value = scope:post_command_limit_base_amount_cap
+	}
+	else_if = {
+		limit = {
+			exists = scope:military_formation
+			NOT = { exists = scope:enemy_military_formation }
+		}
+		value = scope:post_command_limit_base_amount_cap
+		add = scope:military_formation.num_ships_not_in_battle
+	}
+	else = {
+		value = scope:post_command_limit_base_amount_cap
+		add = scope:enemy_military_formation.num_ships_not_in_battle
+	}
+}
