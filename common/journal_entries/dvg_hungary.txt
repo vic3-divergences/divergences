@@ -187,9 +187,6 @@ je_hungarian_interregnum = {
 	should_be_pinned_by_default_uninvolved_or_context = yes
 	group = je_group_hungary_journals
 
-	modifiers_while_active = {
-		diplomatic_plays_blocked
-	}
 	immediate = {
 	}
 	activation_description = {
@@ -201,19 +198,57 @@ je_hungarian_interregnum = {
 		color = "gold_positive"
 		conclusion_desc = je_standard_completion_conclusion_desc
 		trigger = {
-			AND = {
-				custom_tooltip = {
-					text = interregnum_over_tt
-					has_global_variable = hungarian_constitutional_crisis_over
+			OR = {
+				AND = {
+					custom_tooltip = {
+						text = interregnum_over_tt
+						has_global_variable = hungarian_constitutional_crisis_over
+					}
+					AND = {
+						owns_entire_state_region = STATE_CENTRAL_HUNGARY
+						owns_entire_state_region = STATE_TRANSDANUBIA
+						owns_entire_state_region = STATE_SLOVAKIA
+					}
 				}
 				AND = {
 					owns_entire_state_region = STATE_CENTRAL_HUNGARY
 					owns_entire_state_region = STATE_TRANSDANUBIA
 					owns_entire_state_region = STATE_SLOVAKIA
+					owns_entire_state_region = STATE_SOUTHERN_TRANSYLVANIA 
+					owns_entire_state_region = STATE_NORTHERN_TRANSYLVANIA
+					owns_entire_state_region = STATE_BEKES
+					OR = {
+						 NOT = { exists ?= c:TRS }
+						 NOT = { exists ?= c:HUN }
+					}
 				}
 			}
 		}
 		effect = {
+			hidden_effect = {
+				if = {
+					limit = {
+						NOT = {
+							has_global_variable = dvg_hun_crisis_peace
+						}
+						c:HUN ?= this
+					}
+					trigger_event = dvg_hungary.75
+					
+				}
+				else_if = {
+					limit = {
+						NOT = {
+							has_global_variable = dvg_hun_crisis_peace
+						}
+						c:TRS ?= this
+					}
+					ROOT = {
+						change_tag = HUN
+						set_global_variable = hungarian_constitutional_crisis_over
+					}
+				}
+			}
 			add_loyalists = {
 				value = 0.05
 			}
@@ -221,6 +256,7 @@ je_hungarian_interregnum = {
 				type = je_hungarian_expansion
 			}
 			set_capital = STATE_CENTRAL_HUNGARY
+			remove_modifier = diplomatic_plays_blocked
 		}
 	}
 	outcome = { #lose
@@ -240,6 +276,7 @@ je_hungarian_interregnum = {
 				months = 48
 				is_decaying = yes
 			}
+			remove_modifier = diplomatic_plays_blocked
 	
 		}
 	}
@@ -416,11 +453,11 @@ je_danubia_magyar = {
 		}
 	}
 	immediate = {
-		every_state = {
+		every_state_region = {
 			limit = {
-				OR = {
-					is_homeland_of_country_cultures = HUN
-					is_homeland_of_country_cultures = CRO
+				OR  = {
+				is_homeland = hungarian
+				is_homeland = croat
 				}
 			}
 			add_claim = ROOT	
@@ -454,11 +491,14 @@ je_carpathia_magyar = {
 	group = je_group_hungary_journals
 
 	immediate = {
-		every_state = {
+		every_state_region = {
 			limit = {
-				is_homeland_of_country_cultures = c:CLT
+				OR = {
+				is_homeland = hungarian
+				is_homeland = romanian
+				}
 			}
-			add_claim = ROOT
+			add_claim = ROOT	
 		}
 	}
 	activation_description = {
