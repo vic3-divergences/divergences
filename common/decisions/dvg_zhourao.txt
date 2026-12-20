@@ -1504,6 +1504,52 @@ dvg_oceania_claim = {
 	}
 }
 
+dvg_zhourao_claim = {
+	is_shown = {
+
+		NOT = {
+			has_variable = zhourao_claimer
+		}
+
+		exists = c:ZHR
+		c:ZHR = ROOT
+		
+	}
+
+    possible = {
+		OR = {
+			has_technology_researched = civilizing_mission
+			is_country_type = recognized
+		}
+	}
+
+    when_taken = {
+
+		set_variable = zhourao_claimer
+		
+		add_journal_entry = { type = je_zhr_press_west }
+		every_state_region = {
+			limit = {
+			OR = {
+				is_homeland = cu:aboriginal
+				is_homeland = cu:australian
+				is_homeland = cu:ny_sjaellander
+			}
+			}
+			add_claim = ROOT
+		}
+		create_incident = {
+			country = THIS
+			value = 12
+		}
+
+    }
+
+	ai_chance = {
+		value = 100
+	}
+}
+
 dvg_become_timor_chougie = {
 	is_shown = {
 		OR = {
@@ -1566,7 +1612,10 @@ dvg_become_timor_chougie = {
 
 dvg_expand_zhourao = {
 	is_shown = {
-		has_variable = oceania_claimer
+		OR = {
+			has_variable = oceania_claimer
+			has_variable = zhourao_claimer
+		}
 		exists = c:ZHR
 		c:ZHR = ROOT
 		any_scope_state = {
@@ -1589,7 +1638,8 @@ dvg_expand_zhourao = {
 		NOT = {
 			has_law = law_type:law_no_colonial_affairs
 		}
-		any_scope_state = {
+		OR = {
+			any_scope_state = {
 			region = sr:region_oceania
 			NOT = {
 				state_region = {
@@ -1600,7 +1650,21 @@ dvg_expand_zhourao = {
 				target = cu:zhourao
 				value > 0.50
 			}
+			}
+			any_scope_state = {
+			region = sr:region_zhourao
+			NOT = {
+				state_region = {
+					is_homeland = cu:zhourao
+				}
+			}
+			culture_percent_state = {
+				target = cu:zhourao
+				value > 0.50
+			}
+			}
 		}
+		
 	}
 
     when_taken = {
@@ -1615,8 +1679,25 @@ dvg_expand_zhourao = {
 				state_region = {
 					is_homeland = cu:zhourao
 				}
+				}			
+
+			}
+			state_region = {
+				add_homeland = cu:zhourao
+			}
+	   }
+	   every_scope_state = {
+			limit = {
+				culture_percent_state = {
+				target = cu:zhourao
+				value > 0.50
+			}
+			region = sr:region_zhourao
+				NOT = {
+				state_region = {
+					is_homeland = cu:zhourao
 				}
-				
+				}			
 
 			}
 			state_region = {
