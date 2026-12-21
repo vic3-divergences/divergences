@@ -81,7 +81,7 @@ dvg_croatia.2 = { #Governorate introduction
 		name = dvg_croatia.2.b
 
 		Custom_tooltip = {
-			text = croatia_go_mon_tt
+			text = croatia_go_rep_tt
 			set_global_variable = dvg_croa_go_rep
 		}
 		#add_journal_entry = {
@@ -127,12 +127,24 @@ dvg_croatia.3 = { # Croatian independence formalized
 			has_global_variable = dvg_croa_go_mon
 
 		}
-		trigger_event = {
-			id = dvg_croatia.31
-			days = 30
+		#trigger_event = {
+		#	id = dvg_croatia.33
+		#	days = 30
+		#}
+
+		if = {
+			limit = {
+				has_global_variable = magyar_independence
+				exists = c:TRS
+			}
+			c:TRS = {
+				trigger_event = dvg_croatia.31
+			}
 		}
-		c:HUN = {
-			trigger_event = dvg_croatia.31
+		else = {
+			c:HUN = {
+				trigger_event = dvg_croatia.31
+			}
 		}
 		
 	}
@@ -143,12 +155,23 @@ dvg_croatia.3 = { # Croatian independence formalized
 		trigger = {
 			has_global_variable = dvg_croa_go_rep
 		}
-		trigger_event = {
-			id = dvg_croatia.31
-			days = 30
+		#trigger_event = {
+		#	id = dvg_croatia.33
+		#	days = 30
+		#}
+		if = {
+			limit = {
+				has_global_variable = magyar_independence
+				exists = c:TRS
+			}
+			c:TRS = {
+				trigger_event = dvg_croatia.31
+			}
 		}
-		c:HUN = {
-			trigger_event = dvg_croatia.31
+		else = {
+			c:HUN = {
+				trigger_event = dvg_croatia.31
+			}
 		}
 	}
 
@@ -175,6 +198,9 @@ dvg_croatia.31 = { # Croatian independence - Hungary responds
 		c:CRO = {
 			save_scope_as = scope_CRO
 		}
+		ROOT = {
+			save_scope_as = scope_TRS_OR_HUN
+		}
 	}
 
 	option = { #yezzir
@@ -182,7 +208,7 @@ dvg_croatia.31 = { # Croatian independence - Hungary responds
 
 		set_global_variable = croatia_permitted
 
-		c:HUN = {
+		ROOT = {
 			set_relations = {
 				country = c:CRO
 				value = 75
@@ -206,7 +232,7 @@ dvg_croatia.31 = { # Croatian independence - Hungary responds
 		name = dvg_croatia.31.b
 		default_option = yes
 			
-		c:HUN = {
+		ROOT = {
 			set_relations = {
 				country = c:CRO
 				value = -50
@@ -234,8 +260,9 @@ dvg_croatia.31 = { # Croatian independence - Hungary responds
 		name = dvg_croatia.31.c
 
 		set_global_variable = croatia_permitted
+		set_global_variable = croatia_allied
 
-		c:HUN = {
+		ROOT = {
 			set_relations = {
 				country = c:CRO
 				value = 50
@@ -243,7 +270,7 @@ dvg_croatia.31 = { # Croatian independence - Hungary responds
 		}
 		create_treaty = {
 			name = cro_hun_fwends
-			first_country = c:HUN
+			first_country = ROOT
 			second_country = c:CRO
 			is_draft = no
  			binding_period = {
@@ -297,13 +324,9 @@ dvg_croatia.32 = { # Croatian independence - Hungary responds - just info about 
 		default_option = yes
 
 		trigger = {
+			has_global_variable = croatia_permitted
 			NOT = {
-				any_scope_treaty = {
-					binds = c:HUN
-					any_scope_article = {
-						has_type = defensive_pact
-					}
-				}
+				has_global_variable = croatia_allied
 			}
 		}
 	}
@@ -323,12 +346,7 @@ dvg_croatia.32 = { # Croatian independence - Hungary responds - just info about 
 		default_option = yes
 
 		trigger = {
-			any_scope_treaty = {
-				binds = c:HUN
-				any_scope_article = {
-					has_type = defensive_pact
-				}
-			}
+			has_global_variable = croatia_allied
 		}
 	}
 
