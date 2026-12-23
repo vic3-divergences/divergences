@@ -686,6 +686,30 @@ dvg_hungary.22 = {
 			c:WRE = { trigger_event = { id = dvg_hungary.23 days = 90 } }
 		}else = {
 			C:SCA = { trigger_event = { id = dvg_hungary.24 days = 90 } }
+		}
+		if = {
+			limit = {
+				has_game_rule = hungary_crisis_boh_win
+			}
+			hidden_effect = {
+				dvg_hungary_crisis_boh_cheat = yes
+			}
+		}
+		if = {
+			limit = {
+				has_game_rule = hungary_crisis_hun_win
+			}
+			hidden_effect = {
+				dvg_hungary_crisis_hun_cheat = yes
+			}
+		}
+		if = {
+			limit = {
+				has_game_rule = hungary_crisis_trs_win
+			}
+			hidden_effect = {
+				dvg_hungary_crisis_trs_cheat = yes
+			}
 		}	
 	}
 
@@ -3237,12 +3261,10 @@ dvg_hungary.60 = {
 			dvg_hungary_crisis_pom_power_gain = yes
 			dvg_hungary_crisis_pom_power_gain = yes
 			dvg_hungary_crisis_pom_power_gain = yes
-			set_global_variable = dvg_hungarian_crisis_dua_support_pom
 		} else = {
 			custom_tooltip  = DVG_HUNGARIAN_CRISIS_POM_POWER_GAIN
 			custom_tooltip  = DVG_HUNGARIAN_CRISIS_POM_POWER_GAIN
 			custom_tooltip  = DVG_HUNGARIAN_CRISIS_POM_POWER_GAIN
-			set_global_variable = dvg_hungarian_crisis_complete
 		}
 
 		if={
@@ -3255,6 +3277,12 @@ dvg_hungary.60 = {
 					NOT = { this = c:DUA }
 				}
 				trigger_event = { id = dvg_hungary.60 days = 1 }
+			}
+			every_country = {
+				limit = {
+					has_variable = dvg_attend_hungarian_conference
+				}
+				trigger_event = { id = dvg_hungary.601 days = 30 }
 			}
 		}
 
@@ -3304,11 +3332,12 @@ dvg_hungary.60 = {
 				}
 				trigger_event = { id = dvg_hungary.60 days = 1 }
 			}
-		}
-
-		if = {
-			limit = { NOT = {this = c:DUA } }
-			set_global_variable = dvg_hungarian_crisis_complete
+			every_country = {
+				limit = {
+					has_variable = dvg_attend_hungarian_conference
+				}
+				trigger_event = { id = dvg_hungary.601 days = 30 }
+			}
 		}
 
 		ai_chance = {
@@ -3328,7 +3357,67 @@ dvg_hungary.60 = {
 		}
 	}
 }
+### The Voting ends
+dvg_hungary.601 = {
 
+	event_image = { video = "unspecific_ruler_speaking_to_people" }
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/waving_flag.dds" # "gfx/interface/icons/event_icons/newspaper.dds"
+	duration = 1
+
+	type = country_event
+	placement = ROOT
+	
+	title = dvg_hungary.601.t
+	desc = dvg_hungary.601.d
+	flavor = dvg_hungary.601.f
+
+	immediate = {	
+	}
+
+	option = {
+		name = dvg_hungary.601.a
+		default_option = yes
+
+		trigger = {
+			this = c:BOH
+		}
+
+		every_country = {
+			limit = {
+				NOT = { this = c:BOH }
+				has_variable = dvg_attend_hungarian_conference
+			}
+			trigger_event = { id = dvg_hungary.601 days = 1 }
+		}
+		set_global_variable = dvg_hungarian_crisis_complete
+	}
+	option = {
+		name = dvg_hungary.601.a
+
+		trigger = {
+			NOT = {
+				this = c:BOH
+			}
+			OR = {
+				this = c:HUN
+				this = c:TRS
+			}
+		}
+	}
+
+	option = {
+		name = dvg_hungary.601.b
+
+		trigger = {
+			NOR = {
+				this = c:BOH
+				this = c:HUN
+				this = c:TRS
+			}
+		}
+	}
+}
 
 ### Mecklenburg decision:
 ### The First Act of the Congress of Venice - Agreement
@@ -3357,7 +3446,7 @@ dvg_hungary.61 = {
 				this = c:BOH
 			}
 
-			s:STATE_POMERANIA.region_state:SCA = { set_state_owner = c:MSZ }
+			s:STATE_POMERANIA.region_state:SCA = { set_state_owner = c:BOH }
 			s:STATE_MECKLENBURG.region_state:SCA = { set_state_owner = c:MSZ }
 		}
 		if ={
@@ -3613,7 +3702,11 @@ dvg_hungary.74 = {
 	flavor = dvg_hungary.74.f
 
 
-
+	immediate = {
+		c:HUN = {
+			save_scope_as = scope_HUN
+		}
+	}
 	option = {
 		name = dvg_hungary.74.a
 		default_option = yes
@@ -3639,6 +3732,7 @@ dvg_hungary.74 = {
 			trigger_event = { id = dvg_transylvania.51 days=7}
 
 		}
+		set_global_variable = hungarian_hunyadis
 		if = {
 			limit = {
 				c:TRS = {
@@ -3659,8 +3753,89 @@ dvg_hungary.74 = {
 		trigger_event = { id=dvg_hungary.75 days = 180}
 
 	}
+	option = {
+		name = dvg_hungary.74.e
+
+		c:DUA = {
+			trigger_event = { id=dvg_hungary.741 days = 14}
+		}
+		ai_chance = {
+			base = 0
+		}
+	}
 }
-dvg_hungary.75 = {
+dvg_hungary.741 = { #hungary kill
+
+	event_image = { video = "unspecific_signed_contract" }
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/waving_flag.dds" # "gfx/interface/icons/event_icons/scales.dds"
+	duration = 3
+
+	type = country_event
+	placement = ROOT
+	
+	title = dvg_hungary.741.t
+	desc = dvg_hungary.741.d
+	flavor = dvg_hungary.741.f
+
+	immediate = {
+		c:HUN = {
+			save_scope_as = scope_HUN
+		}
+	}
+
+	option = {
+		name = dvg_hungary.741.a
+		default_option = yes
+
+		ROOT = {
+			create_diplomatic_play = {
+				name = dvg_hungarian_war
+				war = yes
+				target_country = c:HUN
+				type = dp_annex_war
+				add_initiator_backers = { c:BOH c:SCA c:WRE c:POL c:AUS c:TRS}
+				add_war_goal = {
+					holder = c:HUN
+					type = annex_country
+					target_country = c:TRS
+				}
+				add_war_goal = {
+					holder = c:HUN
+					type = annex_country
+					target_country = c:BOH
+				}
+				add_war_goal = {
+					holder = c:HUN
+					type = annex_country
+					target_country = c:AUS
+				}
+				add_war_goal = {
+					holder = c:HUN
+					type = annex_country
+					target_country = c:POL
+				}
+				add_war_goal = {
+					holder = c:HUN
+					type = humiliation
+					target_country = c:WRE
+				}
+				add_war_goal = {
+					holder = c:HUN
+					type = humiliation
+					target_country = c:SCA
+				}
+				add_war_goal = {
+					holder = c:HUN
+					type = humiliation
+					target_country = c:DUA
+				}
+			}
+		}
+	}	
+}
+
+dvg_hungary.75 = { #election 
 
 	event_image = { video = "unspecific_signed_contract" }
 	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
