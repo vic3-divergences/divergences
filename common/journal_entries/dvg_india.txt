@@ -307,6 +307,8 @@ je_tamil_nadu = {
 
 }
 
+
+
 je_bangladesh = {
 	icon = "gfx/interface/icons/event_icons/event_zhourao_one.dds"
 
@@ -759,21 +761,22 @@ je_scramble_for_india = {
 
 	group = je_group_foreign_affairs
 
-	activation_description = {
-		always = yes
-	}
-
+	
 	is_shown_when_inactive = {
 		NOT = { is_country_type = unrecognized }
 		has_technology_researched = colonization
-		any_scope_state = {
-			is_incorporated = no
-			is_in_geographic_region = geographic_region_india
+		OR = {
+			any_scope_state = {
+				is_incorporated = no
+				is_treaty_port = no
+			}
+			any_subject_or_below = {
+				is_in_geographic_region = geographic_region_india
+			}
 		}
 	}
 
 	possible = {
-		has_technology_researched = malaria_prevention
 		OR = {
 			has_law_or_variant = law_type:law_colonial_resettlement
 			has_law_or_variant = law_type:law_colonial_exploitation
@@ -791,10 +794,10 @@ je_scramble_for_india = {
 	}
 
 	immediate = {
-		trigger_event = {
-			id = africa_colonial_events.1
-			popup = yes
-		}
+		#trigger_event = {
+		#	id = africa_colonial_events.1
+		#	popup = yes
+		#}
 		save_scope_as = scramble_for_africa_self
 
 		set_variable = {
@@ -810,13 +813,13 @@ je_scramble_for_india = {
 		conclusion_desc = je_standard_completion_conclusion_desc
 		trigger = {
 			custom_tooltip = {
-				text = scramble_for_africa_complete_tt
+				text = scramble_for_india_complete_tt
 				var:controlled_colonies_in_africa_cached ?= {
 					this >= scope:journal_entry.goal_value
 				}
 			}
 			custom_tooltip = {
-				text = scramble_for_africa_complete_2_tt
+				text = scramble_for_india_complete_2_tt
 				any_state_region_in_india = {
 					any_scope_state = {
 						owner = {
@@ -828,7 +831,7 @@ je_scramble_for_india = {
 							}
 						}
 					}
-					percent >= 0.95
+					percent >= 0.50
 				}
 			}
 		}
@@ -845,6 +848,7 @@ je_scramble_for_india = {
 			}
 		}
 	}
+	#scripted_button = je_colonial_administration_button_bengal
 
 	outcome = {
 		header = je_standard_failure_header
@@ -853,7 +857,8 @@ je_scramble_for_india = {
 		conclusion_desc = je_standard_failure_conclusion_desc
 		trigger = {
 			is_at_war = no
-			custom_tooltip = {
+			OR = {
+				custom_tooltip = {
 				text = scramble_for_africa_fail_tt
 				NOR = {
 					any_scope_state = {
@@ -864,14 +869,23 @@ je_scramble_for_india = {
 						is_in_geographic_region = geographic_region_india
 					}
 				}
+				}
+				AND = {
+					has_modifier = declared_bankruptcy
+					any_subject_or_below = {
+						is_in_geographic_region = geographic_region_india
+						liberty_desire > 75
+					}
+				}
 			}
+			
 		}
 		effect = {
-			#trigger_event = {
-			#	id = africa_colonial_events.3
-			#	days = 0
-			#	popup = yes
-			#}
+			trigger_event = {
+				id = dvg_east_indies.10
+				days = 0
+				popup = yes
+			}
 			if = {
 				limit = {
 					has_variable = controlled_colonies_in_africa_cached
@@ -898,43 +912,7 @@ je_scramble_for_india = {
 		value = 7
 	}
 
-	status_desc = {
-		first_valid = {
-			triggered_desc = {
-				desc = scramble_for_africa_6_states
-				trigger = {
-					any_scope_state = {
-						count >= 6
-						is_incorporated = no
-						is_in_geographic_region = geographic_region_india
-					}
-				}
-			}
-			triggered_desc = {
-				desc = scramble_for_africa_4_states
-				trigger = {
-					any_scope_state = {
-						count >= 4
-						is_incorporated = no
-						is_in_geographic_region = geographic_region_india
-					}
-				}
-			}
-			triggered_desc = {
-				desc = scramble_for_africa_3_states
-				trigger = {
-					any_scope_state = {
-						count >= 1
-						is_incorporated = no
-						is_in_geographic_region = geographic_region_india
-					}
-				}
-			}
-			triggered_desc = {
-				desc = scramble_for_africa_0_states
-			}
-		}
-	}
+
 
 	# No timeout. Imperialism never ends.
 	# timeout = 7300
