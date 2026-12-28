@@ -613,16 +613,9 @@ je_colonial_administration_button_bengal = {
 
 	possible = {
 		OR = {
-			any_scope_state = {
-			is_in_geographic_region = geographic_region_bengal
-			is_largest_state_in_region = yes
-			count >= 2
-			}
-			any_subject_or_below = {
-			liberty_desire < 25
-			is_in_geographic_region = geographic_region_bengal
-			count >= 2
-			}
+			country_or_subject_owns_entire_state_region = STATE_KOLKATA
+			country_or_subject_owns_entire_state_region = STATE_SOUTH_BENGAL
+			country_or_subject_owns_entire_state_region = STATE_NORTH_BENGAL
 		}
 		
 
@@ -677,6 +670,135 @@ je_colonial_administration_button_bengal = {
 		every_scope_state = {
 			limit = {
 				is_in_geographic_region = geographic_region_bengal
+			}
+			set_variable = state_to_cede
+		}
+		create_dynamic_country = {
+			origin = root
+			country_type = colonial
+			tier = principality
+			culture = scope:colony_culture_scope
+			capital = scope:newly_formed_colonial_nation_capital_scope
+			cede_state_trigger = {
+				has_variable = state_to_cede
+			}
+			on_created = {
+				set_variable = bengal_subject_var
+				set_variable = {
+					name = newly_formed_colonial_nation_var
+					months = 3
+				}
+				every_scope_state = {
+					remove_variable = state_to_cede
+				}
+				activate_law = law_type:law_frontier_colonization
+				activate_law = law_type:law_colonial_administration
+				add_modifier = {
+					name = colonial_administration
+				}
+			}
+		}
+		hidden_effect = {
+			create_diplomatic_pact = {
+				country = scope:newly_formed_colonial_nation_capital_scope.owner
+				type = colony
+			}
+			scope:overlord_country ?= {
+				every_primary_culture = { # ROOT's primary cultures
+					limit = {
+						NOT = {
+							is_primary_culture_of = scope:newly_formed_colonial_nation_capital_scope.owner
+						}
+					}
+					save_temporary_scope_as = temp_primary_culture
+					scope:newly_formed_colonial_nation_capital_scope.owner ?= {
+						add_primary_culture = scope:temp_primary_culture
+					}
+				}
+			}
+		}
+		trigger_event = { id = colonial_administration_events.1 days = 1 popup = yes }
+		custom_tooltip = je_colonial_administration_button_tt_1
+		custom_tooltip = je_colonial_administration_button_tt_2
+	}
+}
+
+je_colonial_administration_button_malabar = {
+	name = "je_colonial_administration_button_malabar"
+	desc = "je_colonial_administration_button_malabar_desc"
+
+	visible = {
+		is_not_in_geographic_region = geographic_region_malabar
+		any_scope_state = {
+			is_in_geographic_region = geographic_region_malabar
+		}
+		NOT = {
+			any_subject_or_below = {
+				has_variable = bengal_subject_var
+			}
+		}
+	}
+
+	cooldown = { days = 90 }
+
+	possible = {
+		OR = {
+			country_or_subject_owns_entire_state_region = STATE_MYSORE
+			country_or_subject_owns_entire_state_region = STATE_TRAVANCORE
+		}
+		
+
+		#prevents splitting off during diplo play or war as it invalidates wargoals. is_at_war is there for clarity for players even though it's technically included in the former
+		is_diplomatic_play_committed_participant = no
+		is_at_war = no
+
+		custom_tooltip = {
+			text = colonial_administration_cooldown
+			NOT = {
+				any_subject_or_below = {
+					has_variable = newly_formed_colonial_nation_var
+				}
+			}
+		}
+	}
+
+	ai_chance = {
+		value = 100
+	}
+
+	effect = {
+		save_scope_as = overlord_country
+		ordered_primary_culture = {
+			order_by = "root.culture_percent_country(this)"
+			position = 0
+			save_scope_as = colony_culture_scope
+		}
+		if = {
+			limit = {
+				any_scope_state = {
+					is_in_geographic_region = geographic_region_malabar
+					state_has_decree_variant = { DECREE = decree_greener_grass_campaign }
+				}
+			}
+			random_scope_state = {
+				limit = {
+					is_in_geographic_region = geographic_region_malabar
+					state_has_decree_variant = { DECREE = decree_greener_grass_campaign }
+				}
+				save_scope_as = newly_formed_colonial_nation_capital_scope
+			}
+		}
+		else = {
+			random_scope_state = {
+				limit = {
+					is_in_geographic_region = geographic_region_malabar
+				}
+				save_scope_as = newly_formed_colonial_nation_capital_scope
+			}
+		}
+		every_scope_state = {
+			limit = {
+				is_in_geographic_region = geographic_region_malabar
 			}
 			set_variable = state_to_cede
 		}
